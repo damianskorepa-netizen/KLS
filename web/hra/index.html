@@ -5,13 +5,13 @@
 <title>Ketty Life Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
 /* Layout: one-screen arcade cabinet — pixel canvas centred on a dark Žižkov night, HUD and screens overlaid. Single dark theme by choice. */
 :root{
   --bg:#16131f; --frame:#2b2640; --ink:#f4efe2; --muted:#a49fc0;
   --burt:#e8a33d; --red:#d9544a; --grass:#6cc04f;
-  --pix:"Tiny5","Courier New",monospace;
+  --pix:"DotGothic16","Courier New",monospace;
   --s:3;
   color-scheme:dark;
 }
@@ -115,7 +115,7 @@ const H=192,T=16,MW=252,MH=12,SC=2;
 const W=(()=>{try{if(matchMedia('(pointer:coarse)').matches){const a=Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height);return Math.max(320,Math.min(432,Math.round(H*a/2)*2))}}catch(_){}return 320})();
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');cv.width=W*SC;cv.height=H*SC;
 ctx.imageSmoothingEnabled=false;
-const FONT="'Tiny5','Courier New',monospace";
+const FONT="'DotGothic16','Courier New',monospace";
 
 /* ---------- helpers ---------- */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -1739,13 +1739,13 @@ if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches|
 newGame();showTitle();let last=performance.now(),acc=0;
 function loop(now){syncTouchUI();acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=1/60){step();acc-=1/60}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Tiny5"').catch(()=>{});
+if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "DotGothic16"').catch(()=>{});
 })();
 </script>
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128210328';
+window.KEETY_BUILD='20261128210425';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
