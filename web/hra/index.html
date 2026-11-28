@@ -505,11 +505,111 @@ const U_GOTT=(()=>{const c=mk(46,18),g=c.getContext('2d');
   line(g,20,4,45,0,'#5a3820');line(g,20,5,45,1,'#5a3820');line(g,20,6,45,2,'#7a5232');P(g,33,1,3,1,'#c8362e');P(g,34,0,1,3,'#c8362e');
   const Gd='#e8b52e';P(g,26,9,17,6,'#3a2414');P(g,28,10,1,4,Gd);P(g,29,11,1,1,Gd);P(g,30,10,1,1,Gd);P(g,30,12,1,1,Gd);P(g,32,13,1,1,Gd);P(g,34,10,1,3,Gd);P(g,35,10,2,1,Gd);P(g,35,13,2,1,Gd);P(g,37,12,1,1,Gd);P(g,36,11,2,1,Gd);P(g,39,13,1,1,Gd);
   return outline(c,'#120c08')})();
+// ---------- more things under Vítkov: crusaders with their horses, a treasure and a T. rex ----------
+const STEEL='#9aa3ad',STEELd='#646c76',STEELl='#cfd6de',TABARD='#e8e2d2',CROSS='#c0302a',HBR='#8e8a84',HBRl='#b4afa6',HBRd='#5e5a55';
+// lying horse skeleton, head to the right (x,y = top-left of a 34x14 box)
+function horseSkel(g,x,y){
+  P(g,x+27,y+3,7,3,BONE);P(g,x+25,y+1,5,5,BONE);P(g,x+27,y+2,1,1,'#3a3026');P(g,x+30,y+5,4,1,BONEd);P(g,x+31,y+6,2,1,BONE);
+  for(let i=0;i<4;i++)P(g,x+21+i,y+5+(i>>1),1,1,i%2?BONEd:BONE);
+  for(let i=4;i<21;i+=3)P(g,x+i,y+6,2,1,BONE);
+  for(let i=0;i<6;i++){line(g,x+8+i*2,y+7,x+8+i*2-(i%2),y+11,i%2?BONEd:BONE)}
+  P(g,x+2,y+5,5,3,BONE);P(g,x+3,y+6,2,1,'#3a3026');
+  line(g,x+4,y+8,x+1,y+13,BONE);line(g,x+6,y+8,x+8,y+13,BONEd);line(g,x+19,y+8,x+16,y+13,BONE);line(g,x+21,y+8,x+23,y+13,BONEd);
+  P(g,x,y+13,2,1,BONEd);P(g,x+8,y+13,2,1,BONEd);P(g,x+15,y+13,2,1,BONEd);P(g,x+23,y+13,2,1,BONEd);
+  line(g,x+1,y+6,x-0,y+9,BONEd)}
+// great helm with an eye slit
+function helm(g,x,y){P(g,x,y,6,6,STEEL);P(g,x,y,6,1,STEELl);P(g,x,y+2,6,1,'#1a1a20');P(g,x+2,y+4,2,1,STEELd);P(g,x+5,y+1,1,5,STEELd)}
+// white tabard with the red cross over armour
+function tabard(g,x,y,w,h){P(g,x,y,w,h,TABARD);const cx=x+(w>>1)-1,cy=y+(h>>1)-1;P(g,cx,y+1,2,h-2,CROSS);P(g,x+1,cy,w-2,2,CROSS)}
+// 1) a crusader lying beside his horse, still in one piece
+const U_CRUS=(()=>{const c=mk(46,18),g=c.getContext('2d');
+  horseSkel(g,10,3);
+  helm(g,0,8);tabard(g,6,9,9,6);P(g,6,15,9,1,STEELd);P(g,15,10,7,2,STEEL);P(g,15,13,7,2,STEEL);P(g,22,10,2,2,STEELd);P(g,22,13,2,2,STEELd);
+  P(g,7,7,6,2,STEEL);line(g,12,6,40,1,'#8a5a2e');P(g,40,0,3,2,STEEL);
+  P(g,25,16,14,1,STEELl);P(g,24,15,2,3,'#6b4a32');P(g,39,16,2,1,STEELd);
+  return outline(c,'#2a1f16')})();
+// 2) one blown to pieces: helm, breastplate, kite shield, sword, gauntlet, horse skull and loose bones all over the place
+const U_CRUS_BITS=(()=>{const c=mk(56,14),g=c.getContext('2d');
+  helm(g,1,6);
+  tabard(g,10,3,8,7);P(g,10,10,8,1,STEELd);
+  P(g,21,2,9,9,TABARD);P(g,22,11,7,1,TABARD);P(g,23,12,5,1,TABARD);P(g,25,13,1,1,TABARD);P(g,25,3,2,8,CROSS);P(g,22,5,7,2,CROSS);P(g,21,2,9,1,STEELl);
+  line(g,31,12,44,2,STEELl);line(g,32,12,45,2,STEEL);P(g,33,9,4,1,'#c8a040');P(g,30,12,2,2,'#6b4a32');
+  P(g,46,8,4,3,STEEL);P(g,49,9,2,1,STEELd);P(g,47,7,1,1,STEELl);
+  P(g,48,1,6,3,BONE);P(g,46,2,3,3,BONE);P(g,47,2,1,1,'#3a3026');P(g,51,4,3,1,BONEd);
+  P(g,3,0,6,1,BONE);P(g,2,0,1,2,BONEd);P(g,9,0,1,2,BONEd);
+  P(g,18,12,6,1,BONE);P(g,17,11,1,3,BONEd);P(g,24,11,1,3,BONEd);
+  for(const[x,y]of[[39,11],[42,12],[8,12],[52,11]])P(g,x,y,3,1,BONE);
+  return outline(c,'#2a1f16')})();
+// 3) one twisted into a knot together with his horse
+const U_CRUS_TWIST=(()=>{const c=mk(40,22),g=c.getContext('2d');
+  // horse spine bent into a hook, ribs fanning out, legs pointing every way
+  const sp=[[4,16],[7,13],[10,11],[14,10],[18,10],[22,11],[25,13],[27,16],[28,19]];sp.forEach(([x,y],i)=>P(g,x,y,2,1,i%2?BONEd:BONE));
+  for(let i=1;i<7;i++){const[x,y]=sp[i];line(g,x,y+1,x+((i-3.5)*1.2|0),y+5,i%2?BONEd:BONE)}
+  P(g,0,16,6,3,BONE);P(g,1,15,3,2,BONE);P(g,1,16,1,1,'#3a3026');
+  line(g,28,19,33,21,BONE);line(g,25,13,31,8,BONE);line(g,31,8,34,10,BONEd);line(g,10,11,7,4,BONE);line(g,7,4,10,1,BONEd);line(g,18,10,20,3,BONE);
+  // the knight folded backwards over the saddle, helm upside down, legs in the air
+  P(g,13,5,7,5,TABARD);P(g,15,5,2,5,CROSS);P(g,13,7,7,1,CROSS);
+  line(g,19,5,23,1,STEEL);line(g,20,5,24,2,STEEL);P(g,23,0,3,2,STEELd);
+  line(g,13,6,9,8,STEEL);P(g,6,7,4,4,STEEL);P(g,6,8,4,1,'#1a1a20');P(g,6,10,4,1,STEELl);
+  line(g,30,15,38,13,STEELl);P(g,36,12,2,3,'#6b4a32');
+  return outline(c,'#2a1f16')})();
+// 4) St Wenceslas the David Černý way: a knight sitting on the belly of a horse hanging upside down
+const U_WENC=(()=>{const c=mk(34,28),g=c.getContext('2d');
+  // upside-down horse: belly up, back down, legs in the air, head hanging down on the left, tail down on the right
+  P(g,5,16,23,7,HBR);P(g,5,16,23,1,HBRl);P(g,7,22,19,1,HBRd);P(g,4,17,1,5,HBR);P(g,28,17,1,5,HBR);
+  for(const[x,b]of[[7,0],[10,1],[22,1],[25,0]]){P(g,x,5+b,2,11-b,HBR);P(g,x,5+b,1,11-b,HBRl);P(g,x-1+b,3+b,3,2,'#22160c');P(g,x,10,2,1,HBRd)}
+  line(g,5,20,3,25,HBR);line(g,6,20,4,25,HBR);P(g,0,24,6,4,HBR);P(g,0,27,4,1,HBRd);P(g,1,25,1,1,'#14100c');P(g,4,27,2,1,'#e2574c');
+  P(g,4,18,2,1,'#22160c');P(g,3,19,2,1,'#22160c');
+  line(g,29,20,31,26,'#22160c');line(g,30,20,32,25,'#3a2a1a');
+  // the rider on the belly, sitting straight, lance with a pennant
+  P(g,12,13,3,4,STEEL);P(g,19,13,3,4,STEEL);P(g,12,16,3,1,STEELd);P(g,19,16,3,1,STEELd);
+  tabard(g,13,7,8,7);P(g,13,13,8,1,STEELd);P(g,11,8,2,4,STEEL);P(g,21,8,2,3,STEEL);
+  helm(g,14,1);
+  line(g,23,9,30,0,'#8a5a2e');P(g,28,0,4,1,TABARD);P(g,29,1,3,1,CROSS);P(g,30,2,2,1,TABARD);
+  return outline(c,'#1e150e')})();
+// 5) a treasure: open chest spilling gold coins, jewels and a crown
+const U_TREAS=(()=>{const c=mk(30,16),g=c.getContext('2d'),GO='#e8b52e',GL='#ffe27a',GD='#a87a14';
+  P(g,6,0,18,5,'#6b4524');P(g,6,0,18,1,'#8a5a2e');P(g,7,1,16,3,'#4a2e18');
+  P(g,5,8,20,8,'#8a5a2e');P(g,5,8,20,1,'#a8743f');P(g,5,12,20,1,'#5a3a1e');P(g,13,10,4,3,GO);P(g,14,11,2,1,GD);
+  for(const[x,y]of[[7,6],[10,5],[13,4],[16,5],[19,5],[22,6],[9,7],[12,6],[15,6],[18,7],[21,7]]){P(g,x,y,3,2,GO);P(g,x,y,2,1,GL)}
+  P(g,11,2,7,3,GO);P(g,11,1,1,1,GO);P(g,14,0,1,2,GO);P(g,17,1,1,1,GO);P(g,12,3,1,1,'#e2574c');P(g,15,3,1,1,'#4aa3ff');
+  P(g,20,4,2,2,'#e2574c');P(g,8,5,2,2,'#3fbf6a');
+  for(const[x,y]of[[0,14],[3,15],[26,14],[28,15],[1,12],[27,12]]){P(g,x,y,2,1,GO);P(g,x,y,1,1,GL)}
+  return outline(c,'#1e150e')})();
+// 6) Tyrannosaurus rex skeleton lying on its side, head to the left
+const U_TREX=(()=>{const c=mk(90,34),g=c.getContext('2d');
+  // skull with jaw and teeth
+  P(g,2,5,17,8,BONE);P(g,4,3,12,2,BONE);P(g,0,8,3,4,BONE);P(g,2,13,15,3,BONE);P(g,2,15,13,1,BONEd);
+  P(g,12,6,3,3,'#3a3026');P(g,6,7,4,3,'#5a4a3a');P(g,2,10,1,1,'#3a3026');
+  for(let x=3;x<16;x+=2){P(g,x,12,1,2,'#fff8e6')}P(g,1,12,16,1,'#5a4a3a');
+  // neck and spine down to the tail tip
+  const sp=[[19,9],[22,10],[25,11],[28,11],[31,11],[34,11],[37,11],[40,11],[43,11],[46,11],[49,12],[52,12],[55,13],[58,14],[61,15],[64,16],[67,17],[70,18],[73,19],[76,20],[79,21],[82,22],[85,23],[88,24]];
+  sp.forEach(([x,y],i)=>{P(g,x,y,2,2,BONE);if(i>0&&i<17)P(g,x,y-2,1,2,BONEd)});
+  // ribs
+  for(let i=0;i<8;i++){const x=27+i*3,len=9-Math.abs(i-3);line(g,x,13,x-1,13+len,i%2?BONEd:BONE)}
+  P(g,26,20,22,1,BONEd);
+  // tiny arm
+  line(g,26,14,23,18,BONE);P(g,21,18,3,1,BONE);P(g,21,19,1,1,BONEd);
+  // pelvis and two big legs
+  P(g,46,12,9,4,BONE);P(g,47,13,3,2,'#3a3026');line(g,48,16,52,17,BONEd);
+  line(g,50,15,45,24,BONE);line(g,51,15,46,24,BONE);line(g,45,24,49,31,BONE);line(g,46,24,50,31,BONEd);P(g,45,31,9,2,BONE);P(g,53,32,2,1,BONEd);
+  line(g,53,15,57,23,BONEd);line(g,57,23,55,30,BONEd);P(g,53,30,7,2,BONEd);
+  return outline(c,'#2a1f16')})();
 // how deep Gottwald lies under the ground surface (the same in every level, as in the Žižka fight)
 const GOTT_DEPTH=26;
 function buildUnder(){const out=[],r=rng(4242+level);
   const fits=(x,y,w,h)=>{if(y+h>MH*T-2)return false;for(let c=Math.floor(x/T);c<=Math.floor((x+w-1)/T);c++){if(c<0||c>=MW)return false;const t=topOf(c);if(t>=MH||y<(t+1)*T+2)return false;for(let ry=Math.floor(y/T);ry<=Math.floor((y+h-1)/T);ry++)if(map[ry][c]!=='#')return false}return true};
-  const put=(img,x,y)=>{if(fits(x,y,img.width,img.height)){out.push({img,x,y});return true}return false};
+  // nothing overlaps what is already buried there
+  const free=(x,y,w,h)=>out.every(o=>x+w+2<=o.x||o.x+o.img.width+2<=x||y+h+1<=o.y||o.y+o.img.height+1<=y);
+  const put=(img,x,y)=>{if(fits(x,y,img.width,img.height)&&free(x,y,img.width,img.height)){out.push({img,x,y});return true}return false};
+  // the big finds first, each at the first column on its list where it fits, deep down near the bottom
+  const bury=(img,cols,kind)=>{for(const c of cols){const t=topOf(c);if(t>=MH)continue;const y=MH*T-3-img.height-(r()*4|0);if(put(img,c*T+(r()*8|0),y)){if(kind)out[out.length-1].kind=kind;return true}}return false};
+  bury(U_TREX,[96,100,92,104,88,108,180,184]);
+  bury(U_TREAS,[150,153,146,157,62,66],'treasure');
+  bury(U_WENC,[74,78,70,82]);bury(U_WENC,[188,192,184,196,160]);
+  bury(U_CRUS,[42,46,38,50]);bury(U_CRUS,[134,138,130]);
+  bury(U_CRUS_BITS,[112,108,174,178,60]);bury(U_CRUS_BITS,[200,204,26]);
+  bury(U_CRUS_TWIST,[86,124,170,212,216]);
   const deep=[U_SKEL,U_SHIELD,U_WAGON,U_SKEL,U_BONES],shallow=[U_SYR,U_CAN,U_BOTTLE,U_BAG,U_SYR,U_CAN];
   for(let x=36*T;x<196*T;x+=T*(3+(r()*4|0))){const c=Math.floor(x/T),t=topOf(c);if(t>=MH)continue;
     const sh=shallow[r()*shallow.length|0];put(sh,x+(r()*8|0),(t+1)*T+3+(r()*8|0));
@@ -825,6 +925,8 @@ function lureBox(){const m=mini,len=m.lure;const hx=m.x+7+m.face*(9+len),hy=m.y+
 function updateMini(){
   const m=mini;if(m.st==='hidden'||m.st==='gone')return;m.t++;if(m.inv>0)m.inv--;if(m.sayT>0)m.sayT--;
   const tw=Math.sign((dog.x+7)-(m.x+7))||-1,dist=Math.abs((dog.x+7)-(m.x+7));
+  // a while after a bark knocked his mouldy thing off the stick, he fishes out the next one
+  if(m.rearm>0&&!m.bread&&m.st!=='leave'&&m.st!=='hurt'&&--m.rearm<=0&&m.hp>0){m.rearm=0;pickMoldy(m);m.bread=true;m.lure=0;miniGo('bread')}
   switch(m.st){
     // phase 1: he guards the buřtík; he cannot be hurt yet
     // phase 1: he holds the buřtík out on one side; when the dog closes in, after a short beat he swings it over to his other side
@@ -841,7 +943,7 @@ function updateMini(){
       if(m.bread){m.lure=20+Math.sin(m.t*.07)*12;m.lift=4+Math.sin(m.t*.045)*14;if(m.t%140===30)miniSay(['Ochutnej, květinko!','Je to jen trošku zelený…','Dobrou chuť!'][Math.random()*3|0],60)}
       else if(m.t%120===20)miniSay(['Vrať mi ho!','Zloději!','Počkej, ty chlupatej!'][Math.random()*3|0],60);break;
     // halfway: he swaps the stolen buřtík for a mouldy bread on the stick
-    case 'bread':m.vx=0;m.face=tw;m.lure=Math.min(20,m.lure+1);m.lift=12;if(m.t===1)miniSay('Buřtík nemám… ale mám chleba!',100);if(m.t===60)tone(150,90,.4,'sawtooth',.05);if(m.t>110)miniGo('shuffle');break;
+    case 'bread':m.vx=0;m.face=tw;m.lure=Math.min(20,m.lure+1);m.lift=12;if(m.t===1)miniSay(MOLDY[m.mi||0].offer,100);if(m.t===60)tone(150,90,.4,'sawtooth',.05);if(m.t>110)miniGo('shuffle');break;
     case 'hurt':fleeFrom(m,A1,1.8);if(m.inv<=0&&m.onGround)miniGo('shuffle');break;
     case 'leave':{m.lure=0;const d=TOIX+3-m.x;m.face=Math.sign(d)||1;m.vx=Math.abs(d)>1?Math.sign(d)*.8:0;m.anim++;m.door=1;if(m.t<40)m.vx=0;}if(m.t>=40&&m.vx===0){m.st='gone';m.door=0;sfx.bump();arena=null}break;
   }
@@ -858,7 +960,7 @@ function stealBurt(){const m=mini,lb=lureBox();m.stolen=true;m.lure=0;m.hpShow=0
   miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;hud()}
 function hitMini(){const m=mini;m.hp--;addBark();dog.vy=keys.jump?-7.5:-6;score+=500;stomps++;sfx.stomp();sfx.ouch();burst(m.x+7,m.y,['#fff','#ffe27a','#b8433a'],12,2);popup(m.x,m.y-8,'+500');hud();
   if(m.hp<=0){m.lure=0;m.bread=false;miniGo('leave');miniSay('No jo, vyhráls, pejsku.',150)}
-  else if(m.hp===2&&!m.bread){m.bread=true;m.lure=0;m.inv=150;miniGo('bread')}
+  else if(m.hp===2&&!m.bread){pickMoldy(m);m.bread=true;m.lure=0;m.inv=150;miniGo('bread')}
   else{miniGo('hurt');m.inv=150;miniSay('Au, moje čepice!',70)}}
 
 /* ---------- 8-bit cutscene: the toi-toi opens ---------- */
@@ -1234,7 +1336,7 @@ function endTaunt(){const b=tauntBoss();b.sayT=0;dogHidden=false;$('hud').style.
 function resetBossFight(){combs.length=0;waves.length=0;
   if(level===2){Object.assign(zb,{hp:6,x:A2.r-6*T,y:9*T-38,w:36,h:38,foot:false,vx:0,vy:0,face:-1,inv:0});maces.length=0;horseRun=null;statueMode='none';zbGo('charge');zbSay('Tak znovu, psíku!',80)}
   if(level===4){Object.assign(boss,{hp:10,x:A2.r-4*T,y:9*T-40,vx:0,vy:0,face:-1,inv:0});bossGo('intro');say('Další kolo! Stříhat!',80)}
-  if(level===1){Object.assign(mini,{hp:5,bread:false,stolen:false,hpShow:0,lure:10,lift:8,x:TOIX-20,vx:0,inv:0,side:undefined});miniGo('guard');miniSay('Zase ty, květinko?',80)}}
+  if(level===1){Object.assign(mini,{hp:5,bread:false,rearm:0,stolen:false,hpShow:0,lure:10,lift:8,x:TOIX-20,vx:0,inv:0,side:undefined});miniGo('guard');miniSay('Zase ty, květinko?',80)}}
 function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w||14;
   const z=1+ease(t/30)*1.2-(t>TAUNT_END-30?ease((t-(TAUNT_END-30))/30)*1.2:0);zoomShot(z,b.x+bw/2-cx,b.y+4);
   const lb=letterbox(t,TAUNT_END);
@@ -1317,12 +1419,28 @@ function drawOtherCut(){const t=cutT,cx=Math.round(cam);
     const lb=letterbox(t,260);caption(lb,t<90?typed('Někdo už čeká…',t-10):t>=180?'BOSS: PANIČKA S NŮŽKAMI':'',t>=180?'#e8b52e':'#fff6d8')}}
 /* ---------- film-style cutscene at the toi-toi ---------- */
 const BREAD=(()=>{const c=mk(16,9),g=c.getContext('2d');P(g,1,2,14,7,'#b08850');P(g,2,1,12,2,'#c89a5c');P(g,1,7,14,2,'#8a6238');P(g,3,3,3,2,'#7aa05a');P(g,9,2,4,3,'#6a9050');P(g,7,5,2,2,'#9cc070');P(g,12,6,2,2,'#7aa05a');P(g,4,6,1,1,'#506a3a');return outline(c,'#2a1f16')})();
+// mouldy things the man pulls out instead of the buřtík: a different one every time
+const MOLDY=[
+  {img:BREAD,offer:'Buřtík nemám… ale mám chleba!',knock:'Můj chleba!',drop:'CHLEBA DOLE!',col:['#b08850','#7aa05a']},
+  {img:(()=>{const c=mk(16,10),g=c.getContext('2d');for(let y=0;y<9;y++)P(g,1+(8-y),1+y,y+7,1,'#e8c84a');P(g,2,9,14,1,'#c8a43a');P(g,6,5,2,2,'#c8a43a');P(g,10,7,2,1,'#c8a43a');P(g,12,4,1,1,'#c8a43a');P(g,9,2,3,2,'#7aa05a');P(g,4,7,2,2,'#6a9050');P(g,13,6,2,2,'#9cc070');P(g,11,3,1,1,'#506a3a');return outline(c,'#2a1f16')})(),
+   offer:'Mám tu ementál… trochu chlupatej!',knock:'Můj sýr!',drop:'SÝR DOLE!',col:['#e8c84a','#7aa05a']},
+  {img:(()=>{const c=mk(18,7),g=c.getContext('2d');P(g,1,1,16,5,'#b07a6a');P(g,2,0,14,1,'#c8907e');P(g,1,5,16,1,'#8a5a4e');P(g,0,2,1,3,'#8a5a4e');P(g,17,2,1,3,'#8a5a4e');P(g,4,2,3,2,'#8aa05a');P(g,10,1,2,2,'#7a9a50');P(g,13,3,3,2,'#9cc070');P(g,8,4,1,1,'#506a3a');return outline(c,'#2a1f16')})(),
+   offer:'Párek z minulýho týdne! Skoro jako buřtík!',knock:'Můj párek!',drop:'PÁREK DOLE!',col:['#b07a6a','#8aa05a']},
+  {img:(()=>{const c=mk(16,12),g=c.getContext('2d');for(let y=0;y<10;y++)P(g,1+(y>>1),1+y,14-y,1,'#e8b860');P(g,0,0,16,2,'#c08040');P(g,4,3,2,2,'#c8362e');P(g,9,3,2,2,'#c8362e');P(g,6,6,2,2,'#c8362e');P(g,7,2,2,2,'#7aa05a');P(g,11,4,2,1,'#6a9050');P(g,4,5,1,2,'#9cc070');return outline(c,'#2a1f16')})(),
+   offer:'Kousek pizzy z popelnice, mňam!',knock:'Moje pizza!',drop:'PIZZA DOLE!',col:['#e8b860','#7aa05a']},
+  {img:(()=>{const c=mk(18,8),g=c.getContext('2d');P(g,3,2,10,4,'#8a98a0');P(g,2,3,1,2,'#8a98a0');P(g,13,3,2,2,'#8a98a0');P(g,15,1,3,6,'#7a8890');P(g,4,2,1,1,'#2a2a30');P(g,6,3,6,1,'#b8c4cc');P(g,7,5,4,1,'#6a7880');P(g,9,2,2,2,'#7aa05a');P(g,12,4,2,1,'#9cc070');return outline(c,'#2a1f16')})(),
+   offer:'Rybička! Voní po moři… před měsícem.',knock:'Moje ryba!',drop:'RYBA DOLE!',col:['#8a98a0','#7aa05a']},
+  {img:(()=>{const c=mk(14,14),g=c.getContext('2d');P(g,3,0,6,9,'#d8d2c0');P(g,3,0,6,2,'#c8362e');P(g,3,3,6,1,'#c8362e');P(g,3,9,10,4,'#d8d2c0');P(g,9,9,4,4,'#c8c0a8');P(g,5,6,2,2,'#7aa05a');P(g,8,10,3,2,'#6a9050');P(g,4,11,1,1,'#9cc070');P(g,12,12,1,1,'#506a3a');return outline(c,'#2a1f16')})(),
+   offer:'Ponožka s kvasinkama! Tu jsem nosil jen rok!',knock:'Moje ponožka!',drop:'PONOŽKA DOLE!',col:['#d8d2c0','#7aa05a']},
+  {img:(()=>{const c=mk(12,12),g=c.getContext('2d');disc(g,6,7,5,'#8a5a3a');disc(g,4,6,2,'#a8743f');P(g,6,0,1,3,'#5a3a1e');P(g,7,1,3,1,'#5a7a3a');P(g,7,8,3,2,'#5a3a1e');P(g,3,9,2,1,'#6a9050');P(g,8,4,2,2,'#7aa05a');return outline(c,'#2a1f16')})(),
+   offer:'Jablíčko! Hnědý je zdravý!',knock:'Moje jablko!',drop:'JABLKO DOLE!',col:['#8a5a3a','#7aa05a']}];
+function pickMoldy(m){let i;do{i=Math.random()*MOLDY.length|0}while(MOLDY.length>1&&i===m.mi);m.mi=i;return MOLDY[i]}
 function showMiniHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Pán z toitoiky</h2><p class="lvl">Minibos · 5 životů</p>
   <ul style="text-align:left;max-width:34em"><li>Drží <b>buřtík na tyčce</b>. Dokud ho má, nedá se zranit – skok na čepici ho jen polechtá.</li>
   <li><b>Vyskoč a buřtík mu ukradni.</b> Zvedá ho a uhýbá, tak to načasuj. Pak se mu odemknou životy.</li>
   <li>Potom mu skákej na <b>čepici</b>. Když do něj vrazíš z boku, chytne tě.</li>
   <li>Po každém zásahu uteče do rohu a ty odskočíš do druhého.</li>
-  <li>V půlce boje si na tyčku nasadí <b>plesnivý chleba</b>. Ten nejez – stojí život!</li></ul>
+  <li>V půlce boje si na tyčku nasadí <b>něco plesnivého</b> – chleba, sýr, párek, pizzu… Pokaždé něco jiného. Nejez to – stojí život! Štěkem mu to shodíš, ale on vytáhne další.</li></ul>
   <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}
 // extreme close-up of the man, painted like a film still and shown big
 function bigFace(mouth,blink){const w=100,h=72,c=mk(w,h),g=c.getContext('2d'),r=rng(512);
@@ -1507,8 +1625,8 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
   else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'ŇAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});
-  if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox();mini.bread=false;mini.lure=0;miniSay('Můj chleba!',80);popup(lb.hx-16,lb.hy-8,'CHLEBA DOLE!','#9fe07a');
-    for(let i=0;i<10;i++)parts.push({x:lb.hx,y:lb.hy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:40,col:i%2?'#b08850':'#7aa05a',g:.15});tone(400,150,.25,'square',.06)}}
+  if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox(),mo=MOLDY[mini.mi||0];mini.bread=false;mini.lure=0;mini.rearm=mini.hp<=2?260:0;miniSay(mo.knock,80);popup(lb.hx-16,lb.hy-8,mo.drop,'#9fe07a');
+    for(let i=0;i<10;i++)parts.push({x:lb.hx,y:lb.hy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:40,col:mo.col[i%2],g:.15});tone(400,150,.25,'square',.06)}}
   // a bark sends Žižka's maces flying back at him
   if(level===2)for(const m of maces){if(m.ref)continue;const dxm=m.x-(dog.x+7),dym=Math.abs(m.y-(dog.y+6));
     if(dxm*dog.face>-6&&Math.abs(dxm)<range&&dym<40){const dir=Math.sign((zb.x+zb.w/2)-m.x)||dog.face;m.ref=true;m.vx=dir*Math.max(3.6,Math.abs(m.vx)*1.3);m.vy=0;m.g=0;m.y=Math.min(m.y,9*T-14);
@@ -1684,6 +1802,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     else if(c==='W'){ctx.drawImage(tBar,x,y);const gy=topOf(tx)*T;ctx.fillStyle='#5d636d';if(map[ty][tx-1]!=='W')ctx.fillRect(x+1,y+4,2,gy-y-4);if(map[ty][tx+1]!=='W')ctx.fillRect(x+13,y+4,2,gy-y-4)}}
   // buried things in the soil
   if(level<=3){ctx.globalAlpha=.82;for(const u of under){if(u.x-cx>W||u.x+u.img.width-cx<0)continue;ctx.drawImage(u.img,u.x,u.y);
+    if(u.kind==='treasure'){const ph=(tick>>3)%6,sp=[[12,3],[20,5],[8,6],[16,1],[23,7],[3,14]][ph];ctx.globalAlpha=1;ctx.fillStyle='#fffbe0';ctx.fillRect(u.x+sp[0],u.y+sp[1]-1,1,3);ctx.fillRect(u.x+sp[0]-1,u.y+sp[1],3,1);ctx.globalAlpha=.82}
     if(u.kind==='gott'){const up=(tick>>4)%2,ax=u.x+17,ay=u.y+9;ctx.fillStyle='#8fb38a';ctx.fillRect(ax,ay-6-up*3,2,7+up*3);ctx.fillRect(ax-1,ay-8-up*3,4,2);ctx.fillStyle='#6d8a68';ctx.fillRect(ax-1,ay-9-up*3,1,1);ctx.fillRect(ax+2,ay-9-up*3,1,1);
       if((tick>>5)%3===0){ctx.fillStyle='#c9c4b0';ctx.font='bold 6px '+FONT;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('ÚÚÚ…',u.x+2,u.y-1)}
       // red funeral ribbon with a star and the full name across the coffin
@@ -1721,7 +1840,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   if(mini.st!=='hidden'&&mini.st!=='gone'&&!(mini.st==='cut'&&cutT<455)&&mini.x-cx<W+30&&mini.x-cx>-40){const m=mini;
     if(!(m.inv>0&&(m.inv>>2)%2)){const img=PAN[(m.anim>>3)%2][m.face>0?1:0];ctx.drawImage(img,Math.round(m.face>0?m.x-6:m.x-14),Math.round(m.y+m.h-45))}
     if(m.lure>1&&(!m.stolen||m.bread)){const hxs=m.face<0?m.x-6:m.x+18,hys=m.y+16,lb=lureBox();ctx.fillStyle='#6b4a32';line(ctx,Math.round(hxs),Math.round(hys),Math.round(lb.hx),Math.round(lb.hy),'#6b4a32');ctx.fillStyle='#ddd';ctx.fillRect(Math.round(lb.hx),Math.round(lb.hy),1,7);
-      if(m.bread){ctx.drawImage(BREAD,Math.round(lb.hx-8),Math.round(lb.hy+5));if((tick>>3)%2){ctx.fillStyle='#9fe07a';ctx.fillRect(Math.round(lb.hx-4+(tick%5)),Math.round(lb.hy+1-(tick>>2)%4),1,1)}}else ctx.drawImage(ITEM.o,Math.round(lb.hx-8),Math.round(lb.hy+6))}
+      if(m.bread){const mi=MOLDY[m.mi||0].img;ctx.drawImage(mi,Math.round(lb.hx-mi.width/2),Math.round(lb.hy+5));if((tick>>3)%2){ctx.fillStyle='#9fe07a';ctx.fillRect(Math.round(lb.hx-4+(tick%5)),Math.round(lb.hy+1-(tick>>2)%4),1,1)}}else ctx.drawImage(ITEM.o,Math.round(lb.hx-8),Math.round(lb.hy+6))}
     drawBubble(m,m.x+7,m.y-6)}
   // dog
   if(!(dog.inv>0&&(dog.inv>>2)%2)&&!(state==='cut'&&cutKind==='intro'&&cutT<48)&&!dogHidden){let k='stand';if(state==='dying'||!dog.onGround)k='jump';else if(Math.abs(dog.vx)>.3)k=(Math.floor(dog.anim)%2)?'run2':'run1';if(dog.pee)k='run1';
@@ -1849,7 +1968,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128223933';
+window.KEETY_BUILD='20261128224808';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
