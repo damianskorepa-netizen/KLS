@@ -1104,7 +1104,10 @@ function moveMe6(d,ix,iy,maxS){const len=Math.hypot(ix,iy);if(d.head===undefined
 function collide6(d){
   let nx=d.x+d.vx,ny=d.y+d.vy;if(!inPark(nx,d.y)){d.vx*=-.3;nx=d.x}if(!inPark(nx,ny)){d.vy*=-.3;ny=d.y}d.x=nx;d.y=ny;
   for(const[tx,ty,rr]of TREES6){const R=rr*.55,dx=d.x-tx,dy=d.y-ty,dd=Math.hypot(dx,dy);if(dd<R&&dd>0){d.x=tx+dx/dd*R;d.y=ty+dy/dd*R;const vn=d.vx*dx/dd+d.vy*dy/dd;if(vn<0){d.vx-=vn*dx/dd*1.4;d.vy-=vn*dy/dd*1.4}}}}
-function egoAdd(v,x,y,col){PK.ego=Math.max(0,Math.min(100,PK.ego+v));if(x!==undefined)PK.pop.push({x,y,t:(v>0?'+':'')+Math.round(v)+(v>0&&PK.mult>1?' ×'+PK.mult:''),life:60,col:col||(v>0?'#ffe27a':'#ff8f8f')})}
+function egoAdd(v,x,y,col){PK.ego=Math.max(0,Math.min(100,PK.ego+v));
+  // radost 0 = game over
+  if(PK.ego<=0&&!PK.done&&state==='play'){state='over';shake=10;sfx.hurt();keys6.l=keys6.r=keys6.u=keys6.d=0;showOver()}
+  if(x!==undefined)PK.pop.push({x,y,t:(v>0?'+':'')+Math.round(v)+(v>0&&PK.mult>1?' ×'+PK.mult:''),life:60,col:col||(v>0?'#ffe27a':'#ff8f8f')})}
 // a spot with room all round, so there is always space to run a circle around the dog standing there
 function inParkM(x,y,m){return inPark(x-m,y)&&inPark(x+m,y)&&inPark(x,y-m)&&inPark(x,y+m)}
 function parkSpot(m=50){for(let n=0;n<40;n++){const x=70+Math.random()*370,y=24+Math.random()*270;if(inParkM(x,y,m)&&!TREES6.some(([tx,ty,rr])=>Math.hypot(x-tx,y-ty)<rr*.7))return[x,y]}return[240,150]}
@@ -1762,7 +1765,7 @@ function showWin(){const bonus=lives*500;score+=bonus;hud();
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
-function showOver(){show(`<h2>${level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
+function showOver(){show(`<h2>${level===6?'Radost došla':level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
 function primary(){audioOn();if((state==='win'||state==='over'||state==='help')&&scr.hidden)return; // only act on a screen that is actually showing (not during the win celebration)
   if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1){newGame();startPre()}else goLevel(level)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
 
