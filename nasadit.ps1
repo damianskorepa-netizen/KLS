@@ -1,4 +1,4 @@
-# Sestaví hru a nahraje ji na GitHub. GitHub Pages pak web sám přestaví (asi za minutu)
+﻿# Sestaví hru a nahraje ji na GitHub. GitHub Pages pak web sám přestaví (asi za minutu)
 # na https://damianskorepa-netizen.github.io/KLS/ a telefony si novou verzi načtou samy.
 # Použití:  .\nasadit.ps1 "popis změny"
 $ErrorActionPreference = 'Stop'
