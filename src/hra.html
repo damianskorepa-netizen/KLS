@@ -775,7 +775,7 @@ function buildLevel(lv=level){
   A1={l:128*T,r:148*T}; A2={l:200*T,r:220*T}; arena=null; statueMode='pedestal';
   boss={x:-9999,y:0,w:16,h:40,vx:0,vy:0,face:-1,hp:3,st:'none',t:0,inv:0,say:'',sayT:0,anim:0,throws:0,onGround:true};
   zb={st:'none',x:-9999,y:0,w:1,h:1};
-  mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:5,bread:false,st:lv===1?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1,hpShow:0,onGround:true,door:0};
+  mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:6,bread:false,st:lv===1?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1,hpShow:0,onGround:true,door:0};
 }
 let arena,A1,A2,boss,mini,combs=[],lamps=[],TOIX=0,pits=[];
 // excavation barrier behind a pit: posts on both edges, red-white tape in two sagging rows, and a heap of dug-out soil on the right
@@ -935,12 +935,12 @@ function updateMini(){
       m.face=m.side;
       {const tgt=nearLure?16:8+Math.sin(m.t*.06)*8;m.lift+=(tgt-m.lift)*.12}}
       break;    // phase 2: buřtík stolen, he's angry and vulnerable
-    case 'shuffle':m.face=tw;m.vx=tw*(.6+(5-m.hp)*.12);m.anim+=2;if(m.onGround&&m.t%70===60)m.vy=-4.2;
+    case 'shuffle':m.face=tw;m.vx=tw*(.6+(6-m.hp)*.12);m.anim+=2;if(m.onGround&&m.t%70===60)m.vy=-4.2;
       if(m.bread){m.lure=20+Math.sin(m.t*.07)*12;m.lift=4+Math.sin(m.t*.045)*14;if(m.t%140===30)miniSay(['Ochutnej, květinko!','Je to jen trošku zelený…','Dobrou chuť!'][Math.random()*3|0],60)}
       else if(m.t%120===20)miniSay(['Vrať mi ho!','Zloději!','Počkej, ty chlupatej!'][Math.random()*3|0],60);break;
     // halfway: he swaps the stolen buřtík for a mouldy bread on the stick
     case 'bread':m.vx=0;m.face=tw;m.lure=Math.min(20,m.lure+1);m.lift=12;if(m.t===1)miniSay(MOLDY[m.mi||0].offer,100);if(m.t===60)tone(150,90,.4,'sawtooth',.05);if(m.t>110)miniGo('shuffle');break;
-    case 'hurt':fleeFrom(m,A1,1.8);if(m.inv<=0&&m.onGround)miniGo('shuffle');break;
+    case 'hurt':fleeFrom(m,A1,1.8);if(m.inv<=0&&m.onGround){if(m.newMold){m.newMold=false;miniGo('bread')}else miniGo('shuffle')}break;
     case 'leave':{m.lure=0;const d=TOIX+3-m.x;m.face=Math.sign(d)||1;m.vx=Math.abs(d)>1?Math.sign(d)*.8:0;m.anim++;m.door=1;if(m.t<40)m.vx=0;}if(m.t>=40&&m.vx===0){m.st='gone';m.door=0;sfx.bump();arena=null}break;
   }
   m.vy=Math.min(m.vy+.3,7);m.x+=m.vx;const L=A1.l+4,R=A1.r-m.w-4;if(m.x<L)m.x=L;if(m.x>R&&m.st!=='leave')m.x=R;moveY(m);
@@ -956,8 +956,10 @@ function stealBurt(){const m=mini,lb=lureBox();m.stolen=true;m.lure=0;m.hpShow=0
   miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;hud()}
 function hitMini(){const m=mini;m.hp--;addBark();dog.vy=keys.jump?-7.5:-6;score+=500;stomps++;sfx.stomp();sfx.ouch();burst(m.x+7,m.y,['#fff','#ffe27a','#b8433a'],12,2);popup(m.x,m.y-8,'+500');hud();
   if(m.hp<=0){m.lure=0;m.bread=false;miniGo('leave');miniSay('No jo, vyhráls, pejsku.',150)}
-  else if(m.hp===2&&!m.bread){pickMoldy(m);m.bread=true;m.lure=0;m.inv=150;miniGo('bread')}
-  else{miniGo('hurt');m.inv=150;miniSay('Au, moje čepice!',70)}}
+  // before the last life he holds out a good buřtík again: steal it, then the last jump finishes him
+  else if(m.hp===1){m.bread=false;m.rearm=0;m.newMold=false;m.stolen=false;m.lure=0;m.inv=90;m.side=undefined;miniGo('guard');miniSay('Tak jo… poslední buřtík. Ale ten ti nedám!',110)}
+  // after every other hit he runs off and then pulls a new mouldy thing out of his coat
+  else{pickMoldy(m);m.bread=true;m.newMold=true;m.lure=0;m.rearm=0;miniGo('hurt');m.inv=150;miniSay('Au, moje čepice!',70)}}
 
 /* ---------- 8-bit cutscene: the toi-toi opens ---------- */
 let cutT=0,cutF=0,cutKind='toi',introDoor=0;const CUT_END=340,INTRO_END=190,PANX=-147;const BUF=mk(W*SC,H*SC),bctx=BUF.getContext('2d');
@@ -1332,7 +1334,7 @@ function endTaunt(){const b=tauntBoss();b.sayT=0;dogHidden=false;$('hud').style.
 function resetBossFight(){combs.length=0;waves.length=0;
   if(level===2){Object.assign(zb,{hp:6,x:A2.r-6*T,y:9*T-38,w:36,h:38,foot:false,vx:0,vy:0,face:-1,inv:0});maces.length=0;horseRun=null;statueMode='none';zbGo('charge');zbSay('Tak znovu, psíku!',80)}
   if(level===4){Object.assign(boss,{hp:10,x:A2.r-4*T,y:9*T-40,vx:0,vy:0,face:-1,inv:0});bossGo('intro');say('Další kolo! Stříhat!',80)}
-  if(level===1){Object.assign(mini,{hp:5,bread:false,rearm:0,stolen:false,hpShow:0,lure:10,lift:8,x:TOIX-20,vx:0,inv:0,side:undefined});miniGo('guard');miniSay('Zase ty, květinko?',80)}}
+  if(level===1){Object.assign(mini,{hp:6,bread:false,rearm:0,newMold:false,stolen:false,hpShow:0,lure:10,lift:8,x:TOIX-20,vx:0,inv:0,side:undefined});miniGo('guard');miniSay('Zase ty, květinko?',80)}}
 function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w||14;
   const z=1+ease(t/30)*1.2-(t>TAUNT_END-30?ease((t-(TAUNT_END-30))/30)*1.2:0);zoomShot(z,b.x+bw/2-cx,b.y+4);
   const lb=letterbox(t,TAUNT_END);
@@ -1430,13 +1432,15 @@ const MOLDY=[
    offer:'Ponožka s kvasinkama! Tu jsem nosil jen rok!',knock:'Moje ponožka!',drop:'PONOŽKA DOLE!',col:['#d8d2c0','#7aa05a']},
   {img:(()=>{const c=mk(12,12),g=c.getContext('2d');disc(g,6,7,5,'#8a5a3a');disc(g,4,6,2,'#a8743f');P(g,6,0,1,3,'#5a3a1e');P(g,7,1,3,1,'#5a7a3a');P(g,7,8,3,2,'#5a3a1e');P(g,3,9,2,1,'#6a9050');P(g,8,4,2,2,'#7aa05a');return outline(c,'#2a1f16')})(),
    offer:'Jablíčko! Hnědý je zdravý!',knock:'Moje jablko!',drop:'JABLKO DOLE!',col:['#8a5a3a','#7aa05a']}];
-function pickMoldy(m){let i;do{i=Math.random()*MOLDY.length|0}while(MOLDY.length>1&&i===m.mi);m.mi=i;return MOLDY[i]}
-function showMiniHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Pán z toitoiky</h2><p class="lvl">Minibos · 5 životů</p>
+// draw from a shuffled bag, so within one fight nothing repeats until all of them have been used
+function pickMoldy(m){if(!m.bag||!m.bag.length){m.bag=MOLDY.map((_,i)=>i).filter(i=>i!==m.mi);for(let i=m.bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[m.bag[i],m.bag[j]]=[m.bag[j],m.bag[i]]}}m.mi=m.bag.pop();return MOLDY[m.mi]}
+function showMiniHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Pán z toitoiky</h2><p class="lvl">Minibos · 6 životů</p>
   <ul style="text-align:left;max-width:34em"><li>Drží <b>buřtík na tyčce</b>. Dokud ho má, nedá se zranit – skok na čepici ho jen polechtá.</li>
   <li><b>Vyskoč a buřtík mu ukradni.</b> Zvedá ho a uhýbá, tak to načasuj. Pak se mu odemknou životy.</li>
   <li>Potom mu skákej na <b>čepici</b>. Když do něj vrazíš z boku, chytne tě.</li>
   <li>Po každém zásahu uteče do rohu a ty odskočíš do druhého.</li>
-  <li>V půlce boje si na tyčku nasadí <b>něco plesnivého</b> – chleba, sýr, párek, pizzu… Pokaždé něco jiného. Nejez to – stojí život! Štěkem mu to shodíš, ale on vytáhne další.</li></ul>
+  <li>Po každém zásahu si na tyčku nasadí <b>něco plesnivého</b> – chleba, sýr, párek, pizzu… Pokaždé něco jiného. Nejez to – stojí život! Štěkem mu to shodíš, ale on vytáhne další.</li>
+  <li>Před posledním životem vytáhne zase <b>dobrý buřtík</b>. Ukradni mu ho a pak ho dorazíš.</li></ul>
   <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}
 // extreme close-up of the man, painted like a film still and shown big
 function bigFace(mouth,blink){const w=100,h=72,c=mk(w,h),g=c.getContext('2d'),r=rng(512);
@@ -1621,7 +1625,7 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
   else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'ŇAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});
-  if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox(),mo=MOLDY[mini.mi||0];mini.bread=false;mini.lure=0;mini.rearm=mini.hp<=2?260:0;miniSay(mo.knock,80);popup(lb.hx-16,lb.hy-8,mo.drop,'#9fe07a');
+  if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox(),mo=MOLDY[mini.mi||0];mini.bread=false;mini.lure=0;mini.rearm=mini.hp>1&&mini.stolen?260:0;miniSay(mo.knock,80);popup(lb.hx-16,lb.hy-8,mo.drop,'#9fe07a');
     for(let i=0;i<10;i++)parts.push({x:lb.hx,y:lb.hy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:40,col:mo.col[i%2],g:.15});tone(400,150,.25,'square',.06)}}
   // a bark sends Žižka's maces flying back at him
   if(level===2)for(const m of maces){if(m.ref)continue;const dxm=m.x-(dog.x+7),dym=Math.abs(m.y-(dog.y+6));
@@ -1870,7 +1874,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   if(arena===A1&&mini.hp>0&&state!=='cut'){const x0=W/2-60,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,120,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';
     if(!mini.stolen){ctx.fillStyle=(tick>>4)%2?'#e8b52e':'#fff6d8';ctx.textAlign='center';ctx.fillText('ÚKOL: UKRADNI BUŘTÍK',W/2,y0+7)}
     else{mini.hpShow=Math.min(1,mini.hpShow+.03);ctx.fillStyle='#fff6d8';ctx.fillText('PÁN Z TOITOIKY',x0+4,y0+7);
-      for(let i=0;i<5;i++){if(mini.hpShow<(i+1)/5)continue;ctx.fillStyle=i<mini.hp?'#e2574c':'#4a4560';ctx.fillRect(x0+72+i*9,y0+3,7,7)}}}
+      for(let i=0;i<6;i++){if(mini.hpShow<(i+1)/6)continue;ctx.fillStyle=i<mini.hp?'#e2574c':'#4a4560';ctx.fillRect(x0+70+i*8,y0+3,7,7)}}}
   if(arena===A2&&level===2&&zb.hp>0&&state!=='cut'){const x0=W/2-80,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,160,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('JAN ŽIŽKA',x0+4,y0+7);
     for(let i=0;i<6;i++){ctx.fillStyle=i<zb.hp?(i<3?'#e2574c':'#86ab9b'):'#4a4560';ctx.fillRect(x0+58+i*10,y0+3,7,7)}}
   if(state==='cut'){if(cutKind==='pre')drawPre();else if(cutKind==='intro')drawIntro();else if(cutKind==='toi')drawCut();else if(cutKind==='taunt')drawTaunt();else if(cutKind==='finale')drawFinale();else drawOtherCut()}
