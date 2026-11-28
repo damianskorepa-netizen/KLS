@@ -1688,7 +1688,7 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
     if(ct.scared)continue;
     const facesDog=ct.vx<0?dx>0:dx<0;
     if(facesDog&&tier<2){if(!ct.bristle){ct.bristle=99999;popup(ct.x,ct.y-10,'SSS!','#ff8fa0');tone(3200,1800,.25,'sawtooth',.03)}}
-    else{ct.bristle=0;ct.scared=true;ct.flee=1;catDone(ct);ct.vx=Math.sign(dx)*2.6;if(ct.onGround)ct.vy=-3;
+    else{ct.bristle=0;ct.scared=true;ct.flee=1;catDone(ct);score+=100;popup(ct.x,ct.y-20,'+100');ct.vx=Math.sign(dx)*2.6;if(ct.onGround)ct.vy=-3;
       if(lives<EGO_MAX){lives++;popup(ct.x,ct.y-10,'+1 RADOST','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-28,'RADOST MAX!','#ffb84a');sfx.check()}}
       else popup(ct.x,ct.y-10,'BĚŽ!','#9fe0b0')}}
   hud()}function updateCats(){
