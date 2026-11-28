@@ -1142,13 +1142,19 @@ function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
   // orbiting works around free dogs and leashed dogs alike
   const orb=k.free.concat(k.owners.map(o=>o.dog));
   let near=null,nd=1e9;for(const d of orb){const dd=Math.hypot(me.x-d.x,me.y-d.y);if(dd<nd){nd=dd;near=d}}
-  // bigger reach than before, so orbiting is a bit easier
-  const R=78,moving=Math.hypot(me.vx,me.vy)>1;
+  // reach for counting circles (1.5× the old 78)
+  const R=117,moving=Math.hypot(me.vx,me.vy)>1;
+  // every dog in reach counts its own circle, so one big loop around a GROUP of dogs completes a circle for each of them
   for(const d of orb){const dd=Math.hypot(me.x-d.x,me.y-d.y);
-    if(d===near&&dd<R&&dd>8){const rx=me.x-d.x,ry=me.y-d.y,a=Math.atan2(ry,rx);
+    if(dd<R&&dd>8){const rx=me.x-d.x,ry=me.y-d.y,a=Math.atan2(ry,rx);
       // count only the angle that OUR running sweeps around the dog: when the circled dog turns or walks, the circle doesn't jump
-      if(d.lastA!==null){d.acc+=(rx*me.vy-ry*me.vx)/(dd*dd);if(moving)k.ego=Math.min(100,k.ego+.012*k.mult)}d.lastA=a;
-      if(Math.abs(d.acc)>=Math.PI*2){d.acc-=Math.sign(d.acc)*Math.PI*2;const bonus=4*k.mult;egoAdd(bonus,me.x,me.y+12);score+=100*k.mult;k.streak++;k.mult=Math.min(5,k.mult+1);tone(660+k.mult*110,0,.12,'square',.06);tone(990+k.mult*110,0,.16,'square',.05,.08);k.outT=0}}
+      if(d.lastA!==null){d.acc+=(rx*me.vy-ry*me.vx)/(dd*dd);if(moving&&d===near)k.ego=Math.min(100,k.ego+.012*k.mult)}d.lastA=a;
+      if(Math.abs(d.acc)>=Math.PI*2){d.acc-=Math.sign(d.acc)*Math.PI*2;
+        // dogs finished within a short moment of each other were circled together as a group: each extra dog pays more
+        if(tick-(k.grpT||-999)<45)k.grpN=(k.grpN||1)+1;else k.grpN=1;k.grpT=tick;const g=k.grpN;
+        const bonus=4*k.mult*g;egoAdd(bonus,me.x,me.y+12);score+=100*k.mult*g;k.streak++;k.mult=Math.min(5,k.mult+1);
+        if(g>1){k.pop.push({x:me.x-18,y:me.y-22,t:'SKUPINA ×'+g+'!',life:70,col:'#ffb84a'});score+=150*g;shake=Math.max(shake,3+g)}
+        tone(660+k.mult*110+(g-1)*80,0,.12,'square',.06);tone(990+k.mult*110+(g-1)*80,0,.16,'square',.05,.08);k.outT=0}}
     else{d.lastA=null;if(dd>=R)d.acc*=.95}}
   if(!near||nd>=R){k.outT++;if(k.outT>180&&k.mult>1){k.mult=1;k.streak=0;k.pop.push({x:me.x,y:me.y+12,t:'násobič ztracen',life:50,col:'#9a96b8'})}}else k.outT=0;
   // owners walk the path; their dogs lunge at us on the leash
