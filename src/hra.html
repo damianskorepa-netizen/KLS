@@ -689,6 +689,22 @@ function pitCanvas(w,h,seed){const c=mk(w,h),g=c.getContext('2d'),r=rng(seed*31+
 /* ---------- audio (8-bit) ---------- */
 let AC=null,master=null,muted=false;
 function audioOn(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){}}
+// "ňaf": a voiced yap (nasal onset ň, vowel formants a, breathy f tail); the bark cycles through three voices: 1 small bichon, 5 squeaky, 2 double ňaf-ňaf
+let NAFN=null,nafI=0;
+function nafV(t,p){const c=AC,D=p.dur,o=c.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(p.f0,t);o.frequency.linearRampToValueAtTime(p.fp,t+D*.3);o.frequency.exponentialRampToValueAtTime(p.f1,t+D);
+  if(p.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=p.vib;lg.gain.value=p.fp*.06;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+D+.05)}
+  const nas=c.createBiquadFilter();nas.type='lowpass';nas.Q.value=1;nas.frequency.setValueAtTime(350,t);nas.frequency.exponentialRampToValueAtTime(5000,t+p.nas);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.012);g.gain.setValueAtTime(.35,t+D*.55);g.gain.exponentialRampToValueAtTime(.001,t+D);
+  o.connect(nas);p.F.forEach((f,i)=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=5;const bg=c.createGain();bg.gain.value=i?1.2:2;nas.connect(b);b.connect(bg);bg.connect(g)});
+  g.connect(master);o.start(t);o.stop(t+D+.02);
+  if(!NAFN){const n=AC.sampleRate*.4;NAFN=AC.createBuffer(1,n,AC.sampleRate);const d=NAFN.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+  const s=c.createBufferSource();s.buffer=NAFN;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;const ng=c.createGain(),ts=t+D*.62;ng.gain.setValueAtTime(0,ts);ng.gain.linearRampToValueAtTime(p.tail,ts+.015);ng.gain.exponentialRampToValueAtTime(.001,ts+.09);s.connect(hp);hp.connect(ng);ng.connect(master);s.start(ts);s.stop(ts+.12)}
+const NAF_VOICES=[
+  [{f0:720,fp:1150,f1:760,dur:.16,F:[950,1900],nas:.03,tail:.12}],
+  [{f0:1100,fp:1600,f1:950,dur:.13,F:[1200,2400],nas:.02,tail:.1,vib:38}],
+  [{f0:720,fp:1100,f1:740,dur:.13,F:[950,1900],nas:.025,tail:.1},{f0:820,fp:1300,f1:880,dur:.14,F:[1000,2000],nas:.025,tail:.12,at:.17}]];
+function nafSound(){if(!AC||muted)return;try{const t=AC.currentTime+.01;NAF_VOICES[nafI++%3].forEach(p=>nafV(t+(p.at||0),p))}catch(e){}}
 function tone(f0,f1,dur,type='square',vol=.1,at=0){if(!AC||muted)return;const t=AC.currentTime+Math.max(0,at);const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)}
 const sfx={
   jump:()=>tone(260,620,.14,'square',.07),
@@ -1440,7 +1456,7 @@ const EGO_MAX=7;
 function bark(){if(barkCD>0||state!=='play')return;barkCD=26;
   if(barkCharges<=0){tone(220,180,.08,'triangle',.05);popup(dog.x-4,dog.y-12,'…','#9a96b8');return}barkCharges--;
   const tier=lives>=EGO_MAX?2:lives>=3?1:0,range=tier===2?150:tier===1?100:80;
-  if(tier===0){tone(1500,950,.07,'square',.06);tone(1650,1050,.06,'square',.05,.09);popup(dog.x-2,dog.y-14,'ŇAF!','#fff6d8')}
+  if(tier===0){nafSound();popup(dog.x-2,dog.y-14,'ŇAF!','#fff6d8')}
   else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'HAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});

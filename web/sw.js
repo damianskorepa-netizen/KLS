@@ -1,7 +1,7 @@
 // Power of the ňaf – offline cache for the installed app.
 // Always network first: when the phone is online it gets the newest game; offline it falls back to the last copy.
 // The build script rewrites VERSION on every build, so phones replace the old cache.
-const VERSION = 'keety-20261128212737';
+const VERSION = 'keety-20261128213007';
 const FILES = ['./', './index.html', './hra/', './hra/index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './keety.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
