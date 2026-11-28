@@ -58,7 +58,9 @@ canvas{display:block; width:100%; height:100%; image-rendering:pixelated; image-
   border:0; width:72px; height:64px; border-radius:6px; touch-action:none; box-shadow:0 4px 0 #0d0b14}
 #pad button.jump{width:110px; background:var(--burt); color:#1a1626; box-shadow:0 4px 0 #8a4f16}
 #pad button.on{transform:translateY(3px); box-shadow:0 1px 0 #0d0b14}
-#corner{position:absolute; right:calc(var(--s)*4px + env(safe-area-inset-right,0px)); bottom:calc(var(--s)*4px); display:flex; gap:calc(var(--s)*2px)}
+/* top left, just under the buřty counter, so it never covers the cutscene subtitles at the bottom */
+#corner{position:absolute; left:calc(var(--s)*6px); top:calc(var(--s)*16px); display:flex; gap:calc(var(--s)*2px); z-index:2}
+#corner.park{top:calc(var(--s)*24px)}
 #corner button{font-family:var(--pix); font-size:calc(var(--s)*5px); background:rgba(20,16,32,.6); color:var(--ink); border:0; padding:calc(var(--s)*1px) calc(var(--s)*3px); cursor:pointer}
 #joy{position:absolute; left:calc(var(--s)*12px); bottom:calc(var(--s)*12px); width:calc(var(--s)*56px); height:calc(var(--s)*56px); border-radius:50%;
   background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.35); touch-action:none}
@@ -66,7 +68,7 @@ canvas{display:block; width:100%; height:100%; image-rendering:pixelated; image-
 #rotate{display:none; position:fixed; top:0; left:0; right:0; padding:8px max(16px,env(safe-area-inset-left,0px)); background:#2b2640; color:var(--ink); text-align:center; font-size:14px; z-index:5}
 @media (pointer:coarse) and (orientation:portrait){ #rotate{display:block} }
 body.fsmode{background:#000}
-@media (pointer:coarse) and (orientation:landscape){body{padding:0;gap:0;background:#000} #wrap{max-width:none;box-shadow:none} #rotate{display:none!important} #corner{right:auto;left:50%;transform:translateX(-50%)}}
+@media (pointer:coarse) and (orientation:landscape){body{padding:0;gap:0;background:#000} #wrap{max-width:none;box-shadow:none} #rotate{display:none!important}}
 body.appmode #fs{display:none!important}
 body.fsmode #wrap{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3; box-shadow:none}
 body.fsmode #help, body.fsmode #rotate{display:none!important}
@@ -1711,7 +1713,7 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joyV.x=joyV.y=0;knob.style.transform=''};
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 const coarseMQ=matchMedia('(pointer:coarse)');
-function syncTouchUI(){const park=level===6&&state==='play';joyEl.hidden=!(coarseMQ.matches&&park);$('pad').style.visibility=park?'hidden':''}
+function syncTouchUI(){const park=level===6&&state==='play';joyEl.hidden=!(coarseMQ.matches&&park);$('corner').classList.toggle('park',level===6);$('pad').style.visibility=park?'hidden':''}
 function setFsMode(on){document.body.classList.toggle('fsmode',on);$('fs').textContent=on?'ZPĚT':'CELÁ OBRAZOVKA';fit()}
 $('fs').addEventListener('click',()=>{audioOn();const d=document,el=d.documentElement;
   if(document.body.classList.contains('fsmode')){if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}setFsMode(false);return}
