@@ -672,12 +672,16 @@ function buildLevel(lv=level){
   mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:5,bread:false,st:lv===1?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1,hpShow:0,onGround:true,door:0};
 }
 let arena,A1,A2,boss,mini,combs=[],lamps=[],TOIX=0,pits=[];
-// excavation barrier behind a pit: posts on both edges, red-white tape in two sagging rows and a small VÝKOP sign
-function tapeCanvas(w){const W2=w+8,H2=26,c=mk(W2,H2),g=c.getContext('2d');
-  for(const x of[1,W2-3]){P(g,x,4,2,22,'#d8d2c4');P(g,x,4,1,22,'#f2eee4');for(let y=6;y<26;y+=6)P(g,x,y,2,3,'#c8302a')}
-  for(const[y0,sag]of[[6,3],[13,2]])for(let x=3;x<W2-3;x++){const t=(x-3)/(W2-6),y=Math.round(y0+Math.sin(t*Math.PI)*sag);P(g,x,y,1,2,((x>>2)%2)?'#f4f1ea':'#d8342c')}
-  const sx=Math.round(W2/2)-11;P(g,sx,15,22,9,'#f0c020');P(g,sx,15,22,1,'#fff09a');P(g,sx,23,22,1,'#8a6a10');P(g,sx+10,13,2,2,'#6a6a6a');
-  g.font='bold 6px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1a1410';g.fillText('VÝKOP',sx+11,19.5);return c}
+// excavation barrier behind a pit: posts on both edges, red-white tape in two sagging rows, and a heap of dug-out soil on the right
+function tapeCanvas(w){const PW=w+8,HW=34,W2=PW+HW,H2=26,c=mk(W2,H2),g=c.getContext('2d'),r=rng(w*7+3);
+  // soil heap
+  for(let x=0;x<HW;x++){const t=x/(HW-1),hh=Math.round(Math.sin(t*Math.PI)*13*(1-.25*t)+1);P(g,PW+x,H2-hh,1,hh,'#6b4528');P(g,PW+x,H2-hh,1,1,'#8a5c36')}
+  for(let k=0;k<40;k++){const x=r()*HW|0,t=x/(HW-1),hh=Math.round(Math.sin(t*Math.PI)*13*(1-.25*t));if(hh<3)continue;P(g,PW+x,H2-1-(r()*(hh-2)|0),1,1,r()<.5?'#4e311c':'#9a6a40')}
+  P(g,PW+20,H2-8,3,2,'#8e8a80');P(g,PW+9,H2-5,2,2,'#7a766c');
+  // posts and tape
+  for(const x of[1,PW-3]){P(g,x,4,2,22,'#d8d2c4');P(g,x,4,1,22,'#f2eee4');for(let y=6;y<26;y+=6)P(g,x,y,2,3,'#c8302a')}
+  for(const[y0,sag]of[[6,3],[13,2]])for(let x=3;x<PW-3;x++){const t=(x-3)/(PW-6),y=Math.round(y0+Math.sin(t*Math.PI)*sag);P(g,x,y,1,2,((x>>2)%2)?'#f4f1ea':'#d8342c')}
+  return c}
 function pitCanvas(w,h,seed){const c=mk(w,h),g=c.getContext('2d'),r=rng(seed*31+7);
   P(g,0,0,w,h,'#1c1712');
   for(let y=0;y<h;y+=2){P(g,0,y,3+(r()*2|0),2,'#3a2a1e');P(g,w-3-(r()*2|0),y,3,2,'#2a1f16')}
@@ -731,7 +735,7 @@ const sfx={
   stomp:()=>{tone(240,60,.14,'triangle',.25);tone(820,1300,.07,'sawtooth',.03,.02);tone(1300,520,.18,'sawtooth',.03,.09)},
   bump:()=>tone(150,90,.08,'square',.1),
   hurt:()=>{tone(520,80,.6,'square',.09)},
-  bark:()=>{tone(330,170,.09,'square',.12);tone(350,190,.11,'square',.12,.16)},
+  bark:()=>nafSound(), // every bark is the chosen ňaf (three voices taking turns)
   check:()=>[660,880,1175].forEach((f,i)=>tone(f,0,.1,'square',.06,i*.08)),
   win:()=>[523,659,784,1047,0,784,1047].forEach((f,i)=>f&&tone(f,0,.2,'square',.07,i*.12)),
   snip:()=>{tone(2400,1400,.035,'square',.025);tone(2000,1100,.035,'square',.025,.05)},
