@@ -399,6 +399,7 @@ const SKY=(()=>{const c=mk(W,H),g=c.getContext('2d');
   const bh=H/bands.length;bands.forEach((col,i)=>{P(g,0,i*bh|0,W,Math.ceil(bh),col);if(i>0){g.fillStyle=col;for(let x=0;x<W;x+=2)g.fillRect(x+((i%2)),(i*bh|0)-1,1,1)}});
   return c})();
 const CLOUD=(()=>{const c=mk(48,16),g=c.getContext('2d');disc(g,14,10,6,'#fff');disc(g,24,7,7,'#fff');disc(g,34,10,6,'#fff');P(g,8,10,32,6,'#fff');P(g,8,15,32,1,'#d8e8f2');return c})();
+const TVSHIFT=160;
 const FAR=(()=>{const c=mk(780,H),g=c.getContext('2d'),r=rng(21);
   const hz='#a2a9cf',hz2='#8f96c2';
   // Prague roofs and spires in haze
@@ -407,12 +408,12 @@ const FAR=(()=>{const c=mk(780,H),g=c.getContext('2d'),r=rng(21);
   // Prague Castle & St Vitus on the far left
   P(g,40,108,150,22,hz2);for(let x=44;x<186;x+=6)P(g,x,112,2,3,'#b6bcdc');
   P(g,108,92,34,18,hz2);P(g,116,70,4,24,hz2);P(g,128,76,3,18,hz2);P(g,117,66,2,5,hz2);P(g,129,72,1,5,hz2);
-  // Žižkov TV tower with the crawling babies
-  const tw='#c9cdd9',ts='#9ea4ba';
+  // Žižkov TV tower with the crawling babies (shifted left so it stands clear of the toi-toi arena, where the camera stops)
+  g.save();g.translate(-TVSHIFT,0);const tw='#c9cdd9',ts='#9ea4ba';
   P(g,488,44,3,110,tw);P(g,493,30,3,124,tw);P(g,498,44,3,110,tw);P(g,488,44,1,110,ts);
   P(g,481,82,27,12,tw);P(g,481,90,27,4,ts);P(g,483,84,23,2,'#7f88a8');
   P(g,485,62,19,8,tw);P(g,485,68,19,2,ts);P(g,487,36,15,6,tw);P(g,494,8,1,24,ts);
-  [[489,104],[494,120],[499,98],[489,132],[494,60],[499,118]].forEach(([x,y])=>{P(g,x,y,2,3,'#3c3f55');P(g,x-1,y+1,1,1,'#3c3f55');P(g,x+2,y+2,1,1,'#3c3f55')});
+  [[489,104],[494,120],[499,98],[489,132],[494,60],[499,118]].forEach(([x,y])=>{P(g,x,y,2,3,'#3c3f55');P(g,x-1,y+1,1,1,'#3c3f55');P(g,x+2,y+2,1,1,'#3c3f55')});g.restore();
   return c})();
 const MID=(()=>{const c=mk(640,H),g=c.getContext('2d'),r=rng(5);
   const cols=['#c9a27a','#d8b98f','#b9a7a0','#a9b7a3','#c7b6c9','#d1c4a0','#c49b8a','#aebfc4'];
@@ -1736,7 +1737,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     ctx.globalCompositeOperation='lighter';const glow=(x,y,r,a)=>{const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,214,130,'+a+')');gr.addColorStop(1,'rgba(255,214,130,0)');ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)};
     for(const d of decos)if(d.k==='plamp'&&d.x-cx>-40&&d.x-cx<W+40)glow(d.x+4-cx,d.gy-50,30,.32);
     for(const l of lamps)if(l.x-cx>-40&&l.x-cx<W+40)glow(l.x+6-cx,l.gy-40,30,.32);
-    if((tick>>5)%2){ctx.fillStyle='#ff3030';ctx.fillRect(494-Math.round(cam*.12),8,1,1)}
+    if((tick>>5)%2){ctx.fillStyle='#ff3030';ctx.fillRect(494-TVSHIFT-Math.round(cam*.12),8,1,1)}
     {const C=cerLayout();if(C)for(const x of C.br)if(x-cx>-60&&x-cx<W+60)glow(x-cx,C.gy-34,46,.5)}
     ctx.restore();
     {const C=cerLayout();if(C){ctx.save();ctx.translate(-cx,0);for(const x of C.br)if(x-cx>-30&&x-cx<W+30)drawFlames(x,C.gy);ctx.restore()}}
@@ -1848,7 +1849,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128223737';
+window.KEETY_BUILD='20261128223933';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
