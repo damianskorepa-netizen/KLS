@@ -1,4 +1,4 @@
-<title>Ketty Life Simulator</title>
+<title>Power of the ňaf</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Pixels&display=swap">
@@ -1440,7 +1440,7 @@ const EGO_MAX=7;
 function bark(){if(barkCD>0||state!=='play')return;barkCD=26;
   if(barkCharges<=0){tone(220,180,.08,'triangle',.05);popup(dog.x-4,dog.y-12,'…','#9a96b8');return}barkCharges--;
   const tier=lives>=EGO_MAX?2:lives>=3?1:0,range=tier===2?150:tier===1?100:80;
-  if(tier===0){tone(1500,950,.07,'square',.06);tone(1650,1050,.06,'square',.05,.09);popup(dog.x-2,dog.y-14,'ŇUF!','#fff6d8')}
+  if(tier===0){tone(1500,950,.07,'square',.06);tone(1650,1050,.06,'square',.05,.09);popup(dog.x-2,dog.y-14,'ŇAF!','#fff6d8')}
   else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'HAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});
@@ -1708,7 +1708,7 @@ function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textC
 const scr=$('screen');let screenReady=0;
 function show(html){scr.innerHTML=html;scr.hidden=false;screenReady=tick+30;const b=scr.querySelector('button');if(b)b.onclick=()=>primary()}
 function hide(){scr.hidden=true}
-function showTitle(){show(`<h1>Ketty Life Simulator</h1><p class="lvl">Level 1 · Park Vítkov</p>
+function showTitle(){show(`<h1>Power of the ňaf</h1><p class="lvl">Level 1 · Park Vítkov</p>
   <ul><li><b class="sys">← →</b> běh &nbsp; <b>MEZERNÍK</b> skok</li><li>Sbírej buřtíky, kostičky a piškoty</li><li>Kočkám skoč na hlavu, nebo na ně štěkni <b>X</b> zezadu</li><li>Doběhni k soše Jana Žižky… a pak zpátky domů</li></ul>
   <button type="button" id="go">HRÁT</button><small>mezerník nebo klik</small>`)}
 function showWin(){const bonus=lives*500;score+=bonus;hud();

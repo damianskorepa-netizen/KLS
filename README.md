@@ -1,4 +1,4 @@
-# KLS – Ketty Life Simulator
+# KLS – Power of the ňaf
 
 2D Small dog life in Prague Žižkov.
 

@@ -35,7 +35,7 @@ $game = "<!doctype html>`n<html lang=""cs""><head><meta charset=""utf-8"">" +
   "<meta name=""viewport"" content=""width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"">" +
   "<link rel=""manifest"" href=""../manifest.webmanifest""><meta name=""theme-color"" content=""#14111f"">" +
   "<meta name=""mobile-web-app-capable"" content=""yes""><meta name=""apple-mobile-web-app-capable"" content=""yes"">" +
-  "<meta name=""apple-mobile-web-app-status-bar-style"" content=""black-translucent""><meta name=""apple-mobile-web-app-title"" content=""Ketty Life"">" +
+  "<meta name=""apple-mobile-web-app-status-bar-style"" content=""black-translucent""><meta name=""apple-mobile-web-app-title"" content=""Power of the ňaf"">" +
   "<link rel=""apple-touch-icon"" href=""../apple-touch-icon.png""><link rel=""icon"" href=""../icon-192.png"">`n$style`n</head><body>`n" + $s + "`n" + $update + "`n</body></html>"
 [IO.File]::WriteAllText("$root\web\hra\index.html", $game, $enc)
 [IO.File]::WriteAllText("$root\web\version.json", "{""build"":""$build"",""date"":""$date""}", $enc)
