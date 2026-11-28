@@ -1630,7 +1630,8 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
   else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'ŇAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});
-  if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox(),mo=MOLDY[mini.mi||0];mini.bread=false;mini.lure=0;mini.rearm=mini.hp>1&&mini.stolen?260:0;miniSay(mo.knock,80);popup(lb.hx-16,lb.hy-8,mo.drop,'#9fe07a');
+  // the mouldy thing can be barked off as soon as it shows on the stick (also while he is still offering it)
+  if(level===1&&arena===A1&&mini.bread&&mini.lure>1&&mini.st!=='leave'&&mini.st!=='hurt'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox(),mo=MOLDY[mini.mi||0];mini.bread=false;mini.lure=0;mini.rearm=mini.hp>1&&mini.stolen?260:0;if(mini.st==='bread')miniGo('shuffle');miniSay(mo.knock,80);popup(lb.hx-16,lb.hy-8,mo.drop,'#9fe07a');
     for(let i=0;i<10;i++)parts.push({x:lb.hx,y:lb.hy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:40,col:mo.col[i%2],g:.15});tone(400,150,.25,'square',.06)}}
   // a bark sends Žižka's maces flying back at him
   if(level===2)for(const m of maces){if(m.ref)continue;const dxm=m.x-(dog.x+7),dym=Math.abs(m.y-(dog.y+6));
