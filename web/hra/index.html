@@ -597,12 +597,25 @@ const U_TREX=(()=>{const c=mk(90,34),g=c.getContext('2d');
   line(g,50,15,45,24,BONE);line(g,51,15,46,24,BONE);line(g,45,24,49,31,BONE);line(g,46,24,50,31,BONEd);P(g,45,31,9,2,BONE);P(g,53,32,2,1,BONEd);
   line(g,53,15,57,23,BONEd);line(g,57,23,55,30,BONEd);P(g,53,30,7,2,BONEd);
   return outline(c,'#2a1f16')})();
-// the T. rex with a crusader in full armour riding on its back (under the toi-toi fight)
+// the T. rex with a crusader in full armour riding on its back (under the toi-toi fight):
+// the dinosaur wears barding (head plate with a spike, neck and tail plates, a white caparison with the red cross), the knight sits in a proper saddle
 const U_TREX_R=(()=>{const c=mk(U_TREX.width,U_TREX.height+13),g=c.getContext('2d');g.drawImage(U_TREX,0,13);
-  const x=37,y=4;P(g,x-1,y+12,3,8,STEEL);P(g,x+8,y+12,3,7,STEELd);P(g,x-2,y+19,4,2,STEELd);
-  tabard(g,x,y+5,9,8);P(g,x,y+13,9,1,STEELd);P(g,x-2,y+6,2,5,STEEL);P(g,x+9,y+6,2,4,STEEL);
-  helm(g,x+2,y-1);line(g,x-2,y+8,x-16,y+2,'#8a5a2e');P(g,x-19,y+1,4,1,TABARD);P(g,x-18,y+2,3,1,CROSS);P(g,x-17,y+3,2,1,TABARD);
-  P(g,x+9,y+11,3,4,TABARD);P(g,x+10,y+12,1,2,CROSS);
+  // barding: chanfron on the skull, neck plates, tail plates
+  P(g,4,15,13,3,STEEL);P(g,4,15,13,1,STEELl);P(g,9,13,2,2,STEELl);P(g,10,12,1,1,STEELd);P(g,14,18,3,1,STEELd);
+  for(const[x,y]of[[20,21],[23,22],[26,23]]){P(g,x,y,3,2,STEEL);P(g,x,y,3,1,STEELl)}
+  for(const[x,y]of[[54,26],[58,27],[62,28],[66,29],[70,30]]){P(g,x,y,3,2,STEEL);P(g,x,y,1,1,STEELl)}
+  // caparison draped over the back and ribs
+  P(g,27,23,25,9,TABARD);P(g,27,23,25,1,'#fffaf0');for(let x=27;x<52;x+=3)P(g,x,32,2,1,CROSS);P(g,27,31,25,1,'#d8d0bc');
+  P(g,38,24,3,7,CROSS);P(g,34,26,11,2,CROSS);
+  // saddle with a high cantle and pommel
+  P(g,32,20,14,4,'#7a4a24');P(g,32,20,14,1,'#a06a3a');P(g,44,16,3,5,'#7a4a24');P(g,44,16,3,1,'#a06a3a');P(g,31,18,2,3,'#7a4a24');P(g,33,23,12,1,'#4a2e14');
+  // the knight seated in it: hips in the saddle, leg down the dinosaur's side into the stirrup
+  P(g,35,17,8,4,STEEL);P(g,35,17,8,1,STEELl);
+  P(g,34,21,4,3,STEEL);P(g,33,24,3,7,STEEL);P(g,33,24,1,7,STEELl);P(g,32,31,5,2,STEELd);line(g,38,23,35,31,'#5a3a1e');
+  tabard(g,35,7,8,10);P(g,33,8,2,6,STEEL);P(g,43,8,2,5,STEEL);P(g,42,13,2,2,STEELd);
+  helm(g,36,1);P(g,38,0,2,1,CROSS);
+  // lance with a pennant pointing ahead over the head
+  line(g,34,11,14,3,'#8a5a2e');P(g,14,3,2,1,STEELl);P(g,17,4,4,1,TABARD);P(g,18,5,3,1,CROSS);P(g,19,6,2,1,TABARD);
   return outline(c,'#2a1f16')})();
 // how deep Gottwald lies under the ground surface (the same in every level, as in the Žižka fight)
 const GOTT_DEPTH=26;
@@ -877,7 +890,7 @@ const parts=[],pops=[],bumps=[];
 const keys={left:0,right:0,jump:0,jumpPressed:0};
 
 function placeDog(tx){dog.autoTo=null;dog.x=tx*T;dog.y=topOf(tx)*T-dog.h;dog.vx=dog.vy=0;dog.face=1;dog.onGround=true}
-function newGame(){buildLevel(1);ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
+function newGame(){buildLevel(1);catsDone=0;sumCats=0;sumCatsTot=0;gameT=0;groomResult=null;parkResult=null;ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
 
 /* ---------- physics ---------- */
 function solidAt(tx,ty){if(tx<0||tx>=MW)return true;if(ty<0||ty>=MH)return false;return solidCh(map[ty][tx])}
@@ -1115,18 +1128,21 @@ function drawFinale(){const t=cutT,b=boss,cx=Math.round(cam);
   if(t>200&&t<FIN_END-30){ctx.font='7px '+FONT;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillStyle='#9a96b8';ctx.fillText('MEZERNÍK = DÁL',6,H-4)}}/* ---------- level 5: escape from the grooming table (built from the final still) ---------- */
 let G5=null,groomPress=false,clips=[];
 const CUES_REAL=['Ups, zvoní mi telefon!','HAPČÍ!','Kde mám ten hřeben?','Jé, koukej, kočka!','Kdo to zvoní?','Kafe mi stydne…'],CUES_FAKE=['Hm…?','Počkej…','Co to…?'];
-function initGroom(){G5={phase:'work',t:0,next:150,points:0,cue:'',win:0,flashOK:0,flashBad:0,shakeT:0,escT:0,say:'',sayT:0,sx:0,sy:0};clips=[]}
-function groomNext(){G5.phase='work';G5.t=0;G5.cue='';G5.next=70+Math.random()*(150-G5.points*12)|0}
+function groomStars(f){const s=f/60;return s<=12?5:Math.max(0,5-Math.ceil((s-12)/5))}
+function initGroom(){G5={time:0,phase:'work',t:0,next:90,points:0,cue:'',win:0,flashOK:0,flashBad:0,shakeT:0,escT:0,say:'',sayT:0,sx:0,sy:0};clips=[]}
+function groomNext(){G5.phase='work';G5.t=0;G5.cue='';G5.next=40+Math.random()*(95-G5.points*10)|0}
 function updateGroom(){const g=G5;if(!g)return;g.t++;if(g.sayT>0)g.sayT--;if(g.flashOK>0)g.flashOK--;if(g.flashBad>0)g.flashBad--;
   if(g.phase==='escape'){g.escT++;if(g.escT===1){sfx.win();sfx.bark()}if(g.escT===60)sfx.bark();if(g.escT>200)goLevel(6);return}
+  // time limit: 5 stars up to 12 s, then one star less every 5 s; at 0 stars she has finished the haircut
+  g.time++;if(groomStars(g.time)<=0){g.timeUp=true;state='over';sfx.hurt();showOver();return}
   const press=groomPress||keys.jumpPressed;
   if(g.phase==='work'){if(g.t%16===0)sfx.snip();if(g.t%6===0)clips.push({x:g.sx+(Math.random()*6-3),y:g.sy,vx:(Math.random()-.5)*.6,vy:Math.random()*.3,life:70});
-    if(g.t>=g.next){const real=Math.random()<.7;g.phase=real?'distract':'feint';g.t=0;g.cue=real?CUES_REAL[Math.random()*CUES_REAL.length|0]:CUES_FAKE[Math.random()*CUES_FAKE.length|0];
-      g.win=real?Math.max(24,60-g.points*7):20;if(real)tone(g.cue==='HAPČÍ!'?300:1046,g.cue==='HAPČÍ!'?120:0,.18,'square',.05);else tone(440,0,.08,'triangle',.05)}}
+    if(g.t>=g.next){const real=Math.random()<.65;g.phase=real?'distract':'feint';g.t=0;g.cue=real?CUES_REAL[Math.random()*CUES_REAL.length|0]:CUES_FAKE[Math.random()*CUES_FAKE.length|0];
+      g.win=real?Math.max(16,40-g.points*5):18;if(real)tone(g.cue==='HAPČÍ!'?300:1046,g.cue==='HAPČÍ!'?120:0,.18,'square',.05);else tone(440,0,.08,'triangle',.05)}}
   else if(g.t>=g.win)groomNext();
   if(press){
     if(g.phase==='distract'){g.points++;g.flashOK=24;tone(660,990,.12,'square',.06);tone(990,1320,.12,'square',.05,.1);
-      if(g.points>=5){g.phase='escape';g.escT=0;g.cue=''}else{groomNext();g.say=['Hej! Kam to?!','Sedni si!','Ještě chvilku!','Klid, klid…'][Math.random()*4|0];g.sayT=60}}
+      if(g.points>=5){g.phase='escape';g.escT=0;g.cue='';groomResult={stars:groomStars(g.time),time:g.time}}else{groomNext();g.say=['Hej! Kam to?!','Sedni si!','Ještě chvilku!','Klid, klid…'][Math.random()*4|0];g.sayT=60}}
     else{g.points=Math.max(0,g.points-1);g.flashBad=24;g.shakeT=12;tone(200,110,.25,'square',.08);g.say=g.phase==='feint'?'Ha! Nachytal ses!':'Kam jdeš?! Ani hnout!';g.sayT=70;if(g.phase==='feint')groomNext()}}
   for(let i=clips.length-1;i>=0;i--){const c=clips[i];c.x+=c.vx;c.y+=c.vy;c.vy+=.04;if(--c.life<=0||c.y>H)clips.splice(i,1)}}
 function groomBubble(text,x,y,col){ctx.font='bold 9px '+FONT;const tw=Math.ceil(ctx.measureText(text).width)+14;const bx=Math.round(Math.max(4,Math.min(W-tw-4,x-tw/2))),by=Math.round(y);
@@ -1155,7 +1171,11 @@ function drawGroom(){const g=G5;ctx.fillStyle='#0d0b14';ctx.fillRect(0,0,W,H);if
   // side panels: escape progress and controls
   ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e8b52e';ctx.fillText('ÚTĚK',ix/2,30);
   for(let i=0;i<5;i++){const on=i<g.points;ctx.fillStyle=on?'#6cc04f':'#2a2538';ctx.fillRect(Math.round(ix/2-8),44+i*20,16,14);if(on){ctx.fillStyle='#9fe07a';ctx.fillRect(Math.round(ix/2-8),44+i*20,16,2)}}
-  ctx.fillStyle='#c9c4e0';ctx.font='7px '+FONT;ctx.fillText('MEZERNÍK',W-ix/2,80);ctx.fillText('= CUKNOUT',W-ix/2,92);ctx.fillStyle='#7a7694';ctx.fillText('čekej,',W-ix/2,116);ctx.fillText('až se',W-ix/2,126);ctx.fillText('nesoustředí',W-ix/2,136);
+  ctx.fillStyle='#c9c4e0';ctx.font='7px '+FONT;ctx.fillText('MEZERNÍK',W-ix/2,104);ctx.fillText('= CUKNOUT',W-ix/2,116);ctx.fillStyle='#7a7694';ctx.fillText('čekej,',W-ix/2,138);ctx.fillText('až se',W-ix/2,148);ctx.fillText('nesoustředí',W-ix/2,158);
+  // time and stars on the right
+  {const sec=Math.floor(g.time/60),st=g.phase==='escape'&&groomResult?groomResult.stars:groomStars(g.time),next=g.time/60<=12?12-g.time/60:5-((g.time/60-12)%5),rx=Math.round(W-ix/2);
+    ctx.font='10px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tt=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),tw=Math.ceil(ctx.measureText(tt).width);ctx.fillStyle=next<2&&!esc&&(tick>>3)%2?'#ff8f4a':'#fff6d8';ctx.fillText(tt,rx-Math.round(tw/2),22);
+    for(let i=0;i<5;i++){const blink=!esc&&i===st-1&&next<2&&(tick>>3)%2;pixStar(rx-4,38+i*11,i<st&&!blink)}}
   cineFX();
   if(esc){ctx.fillStyle='rgba(255,255,255,'+Math.max(0,1-esc/20)+')';ctx.fillRect(0,0,W,H);const dx=-30+esc*2.4;const fr=DOG[(esc>>2)%2?'run1':'run2'][0];ctx.drawImage(fr,Math.round(dx),H-70,fr.width*3,fr.height*3);
     if(esc>40){ctx.font='bold 18px '+FONT;ctx.textAlign='center';ctx.fillStyle='#14111f';ctx.fillText('UTEKL!',W/2+2,62);ctx.fillStyle='#ffe27a';ctx.fillText('UTEKL!',W/2,60)}}}
@@ -1164,7 +1184,8 @@ function showGroomHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Útěk 
   <li>Když se na chvilku <b>nesoustředí</b> (telefon, kýchnutí, hledá hřeben…) a nůžky odtáhne, zmáčkni <b>MEZERNÍK</b> a cukni sebou: <b>+1 bod</b>.</li>
   <li>Cuknutí ve špatnou chvíli: <b>−1 bod</b>.</li>
   <li>Pozor na falešné „Hm…?“ – to tě jen zkouší.</li>
-  <li>S každým bodem je chvilka kratší. Na <b>5 bodů utečeš!</b></li></ul>
+  <li>S každým bodem je chvilka kratší. Na <b>5 bodů utečeš!</b></li>
+  <li><b>Na čas:</b> do 12 s máš 5 hvězd, pak každých 5 s o hvězdu méně. Na nule tě panička ostříhá a jde se znovu.</li></ul>
   <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}/* ---------- level 6: the park behind the house, seen from above ---------- */
 const PW=480,PH=320;
 const streetY=x=>x<300?306:306-(x-300)*.5;
@@ -1377,8 +1398,9 @@ function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w|
 /* ---------- level transitions and the other cutscenes ---------- */
 const CARDS={6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
 const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK'];
-let sumTreats=0,sumTotal=0,levelStartScore=0;
-function goLevel(n){if(n!==level){sumTreats+=treats;sumTotal+=totalTreats}treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
+let sumTreats=0,sumTotal=0,levelStartScore=0,catsDone=0,sumCats=0,sumCatsTot=0,gameT=0,groomResult=null;
+function catDone(ct){if(!ct.done){ct.done=1;catsDone++}}
+function goLevel(n){if(n!==level){sumTreats+=treats;sumTotal+=totalTreats;sumCats+=catsDone;sumCatsTot+=totalCats}catsDone=0;treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
   if(n===3){cpX=232;placeDog(232);dog.face=-1;cam=MW*T-W}else{cpX=3;placeDog(3);cam=0}
   parts.length=pops.length=0;state='cut';cutKind='card';cutT=0;$('hud').style.opacity=0;hud()}
 function endCard(){if(level===4){startPaniCut();return}if(level===5){initGroom();showGroomHelp();return}if(level===6){initPark();showParkHelp();return}state='play';$('hud').style.opacity=1;if(level===2)zbGo('intro')}
@@ -1631,7 +1653,7 @@ function updateBoss(){
   if(c==='?'){map[ty][tx]='X';const k=boxC[tx+','+ty]||'o';items.push({x:tx*T+3,y:ty*T-6,w:10,h:8,k,ph:0,pop:22,vy:-3.2})}
   cats.forEach(ct=>{if(ct.alive&&!ct.kick&&ct.y+ct.h>=ty*T-2&&ct.y+ct.h<=ty*T+2&&ct.x+ct.w>tx*T&&ct.x<tx*T+T)kickCat(ct)});
 }
-function kickCat(ct){ct.alive=false;ct.kick=1;ct.vy=-3.5;ct.vx=dog.face*1;score+=200;stomps++;popup(ct.x,ct.y-6,'+200');sfx.stomp();hud()}
+function kickCat(ct){catDone(ct);ct.alive=false;ct.kick=1;ct.vy=-3.5;ct.vx=dog.face*1;score+=200;stomps++;popup(ct.x,ct.y-6,'+200');sfx.stomp();hud()}
 function paniRetry(){const b=boss;sfx.hurt();shake=10;placeDog(cpX);dog.vx=dog.vy=0;dog.inv=90;combs.length=0;
   b.x=A2.r-4*T;b.vx=0;bossGo('intro');b.t=60;b.spd=2.4;b.passN=0;say(['Mám tě! Ale to se nepočítá… znova!','Moc brzo, kudrnko! Ještě jednou!','Chycená! Zkus vydržet déle!'][Math.random()*3|0],90);
   popup(dog.x-18,dog.y-16,'ZKUS TO ZNOVA','#ffe27a')}
@@ -1670,7 +1692,7 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
     if(ct.scared)continue;
     const facesDog=ct.vx<0?dx>0:dx<0;
     if(facesDog&&tier<2){if(!ct.bristle){ct.bristle=99999;popup(ct.x,ct.y-10,'SSS!','#ff8fa0');tone(3200,1800,.25,'sawtooth',.03)}}
-    else{ct.bristle=0;ct.scared=true;ct.flee=1;ct.vx=Math.sign(dx)*2.6;if(ct.onGround)ct.vy=-3;
+    else{ct.bristle=0;ct.scared=true;ct.flee=1;catDone(ct);ct.vx=Math.sign(dx)*2.6;if(ct.onGround)ct.vy=-3;
       if(lives<EGO_MAX){lives++;popup(ct.x,ct.y-10,'+1 RADOST','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-28,'RADOST MAX!','#ffb84a');sfx.check()}}
       else popup(ct.x,ct.y-10,'BĚŽ!','#9fe0b0')}}
   hud()}function updateCats(){
@@ -1692,7 +1714,7 @@ function bark(){if(paused||barkCD>0||state!=='play')return;barkCD=26;
       // generous: any landing from above the cat's middle counts (even at the very top of a jump), and only its lower body hurts
       const fromAbove=!dog.onGround&&dog.vy>=-1.5&&dog.prevY+dog.h<=ct.y+ct.h*.9+4;
       if(stompOK(ct,.9)||fromAbove){
-        ct.alive=false;ct.sq=34;combo++;const pts=100*Math.min(8,Math.pow(2,combo-1));score+=pts;stomps++;
+        catDone(ct);ct.alive=false;ct.sq=34;combo++;const pts=100*Math.min(8,Math.pow(2,combo-1));score+=pts;stomps++;
         addBark()
         dog.vy=keys.jump?-7:-4.6;sfx.stomp();burst(ct.x+7,ct.y+2,['#fff','#ffe27a'],8);popup(ct.x,ct.y-6,'+'+pts);hud();
       }else if(!ct.scared&&dog.inv<=0&&hit(dog,core(ct,Math.round(ct.w*.3),Math.round(ct.h*.5)))){die()}
@@ -1930,10 +1952,17 @@ function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h
   {const z=Math.min(1.2,.97*W/(.8*w));w*=z;h*=z}const ix=(W-w)/2,iy=Math.max(H-h,Math.min(0,H*.04-h*.135)),a=Math.min(1,(tick-winShowT)/40);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ix,iy,w,h);ctx.imageSmoothingEnabled=false;
   // the total score sits on the empty path, bottom left (the circled spot)
-  if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-60,Math.round(iy+h*.56)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
+  if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-86,Math.round(iy+h*.52)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
     const out=(t,size,y,col)=>{ctx.font=size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tw=Math.ceil(ctx.measureText(t).width),x=Math.round(cxs-tw/2);ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)};
-    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),30,cys+11,'#ffc23a');{const tot=sumTotal+totalTreats,pct=tot?Math.round(100*(sumTreats+treats)/tot):0;out('POCHOUTKY '+pct+' %',10,cys+42,'#fff6d8')}
-    if(parkResult){const st=parkResult.stars;for(let i=0;i<5;i++)pixStar(cxs-27+i*11,cys+55,i<st)}
+    // 100 % = every treat, every cat stomped or chased off, and 5 stars in both the haircut and the park
+    const tot=sumTotal+totalTreats,cTot=sumCatsTot+(level<=3?totalCats:0),cDone=sumCats+(level<=3?catsDone:0);
+    const pT=tot?(sumTreats+treats)/tot:1,pC=cTot?cDone/cTot:1,sG=groomResult?groomResult.stars:0,sP=parkResult?parkResult.stars:0,pct=Math.round(100*(pT+pC+sG/5+sP/5)/4);
+    const sec=Math.floor(gameT/60),tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),20,cys+11,'#ffc23a');
+    out('SPLNĚNO '+pct+' %   ČAS '+tm,10,cys+34,'#ffc23a');
+    out('pochoutky '+Math.round(pT*100)+' %   kočky '+Math.round(pC*100)+' %',10,cys+46,'#fff6d8');
+    const starRow=(lab,n,y)=>{ctx.font='10px '+FONT;const lw=Math.ceil(ctx.measureText(lab).width),tw=lw+4+55,x0=Math.round(cxs-tw/2);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#2a1406';ctx.fillText(lab,x0+1,y+1);ctx.fillStyle='#fff6d8';ctx.fillText(lab,x0,y);for(let i=0;i<5;i++)pixStar(x0+lw+4+i*11,y+1,i<n)};
+    starRow('stříhání',sG,cys+58);starRow('park',sP,cys+70)
     // teaser bottom right, on the empty road
     {const rx=Math.round(W-8);ctx.font='10px '+FONT;for(const[t,y,col]of[['MORE LEVELS',H-34,'#fff6d8'],['COMING SOON!',H-23,'#ffc23a']]){const tw=Math.ceil(ctx.measureText(t).width),x=rx-tw;ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)}}}
   ctx.globalAlpha=1}
@@ -1943,7 +1972,7 @@ function showWin(){const bonus=lives*500;score+=bonus;hud();winShowT=tick;
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
-function showOver(){show(`<h2>${level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
+function showOver(){show(`<h2>${level===5?'Panička tě ostříhala':level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
 function primary(){audioOn();if((state==='win'||state==='over'||state==='help')&&scr.hidden)return; // only act on a screen that is actually showing (not during the win celebration)
   if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1){newGame();startPre()}else goLevel(level)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
 
@@ -2003,7 +2032,7 @@ addEventListener('resize',fit);fit();
 if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone){document.body.classList.add('appmode');setFsMode(true)}
 
 newGame();showTitle();let last=performance.now(),acc=0;
-function loop(now){syncTouchUI();if(paused){last=now;acc=0;requestAnimationFrame(loop);return}acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=1/60){step();acc-=1/60}render();requestAnimationFrame(loop)}
+function loop(now){syncTouchUI();if(paused){last=now;acc=0;requestAnimationFrame(loop);return}acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=1/60){step();if(state!=='title'&&state!=='over'&&state!=='win')gameT++;acc-=1/60}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"').catch(()=>{});
 })();
@@ -2011,7 +2040,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128232300';
+window.KEETY_BUILD='20261128232800';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
