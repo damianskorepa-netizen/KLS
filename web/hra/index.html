@@ -64,7 +64,7 @@ canvas{display:block; width:100%; height:100%; image-rendering:pixelated; image-
 #pad button.on{transform:translateY(3px); box-shadow:0 1px 0 #0d0b14}
 /* top left, just under the buřty counter, so it never covers the cutscene subtitles at the bottom */
 #corner{position:absolute; left:calc(var(--s)*6px); top:calc(var(--s)*16px); display:flex; gap:calc(var(--s)*2px); z-index:2}
-#corner.park{top:calc(var(--s)*24px)}
+#corner.park{top:calc(var(--s)*37px)}
 #pauseOv{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*3px);background:rgba(18,14,30,.62);cursor:pointer}
 #pauseOv b{font-family:var(--pix);font-size:calc(var(--s)*20px);color:var(--burt);text-shadow:calc(var(--s)*1.5px) calc(var(--s)*1.5px) 0 #6b2a1c;letter-spacing:.06em}
 #pauseOv small{font-family:var(--pix);font-size:calc(var(--s)*7px);color:var(--ink)}
@@ -597,6 +597,13 @@ const U_TREX=(()=>{const c=mk(90,34),g=c.getContext('2d');
   line(g,50,15,45,24,BONE);line(g,51,15,46,24,BONE);line(g,45,24,49,31,BONE);line(g,46,24,50,31,BONEd);P(g,45,31,9,2,BONE);P(g,53,32,2,1,BONEd);
   line(g,53,15,57,23,BONEd);line(g,57,23,55,30,BONEd);P(g,53,30,7,2,BONEd);
   return outline(c,'#2a1f16')})();
+// the T. rex with a crusader in full armour riding on its back (under the toi-toi fight)
+const U_TREX_R=(()=>{const c=mk(U_TREX.width,U_TREX.height+13),g=c.getContext('2d');g.drawImage(U_TREX,0,13);
+  const x=37,y=4;P(g,x-1,y+12,3,8,STEEL);P(g,x+8,y+12,3,7,STEELd);P(g,x-2,y+19,4,2,STEELd);
+  tabard(g,x,y+5,9,8);P(g,x,y+13,9,1,STEELd);P(g,x-2,y+6,2,5,STEEL);P(g,x+9,y+6,2,4,STEEL);
+  helm(g,x+2,y-1);line(g,x-2,y+8,x-16,y+2,'#8a5a2e');P(g,x-19,y+1,4,1,TABARD);P(g,x-18,y+2,3,1,CROSS);P(g,x-17,y+3,2,1,TABARD);
+  P(g,x+9,y+11,3,4,TABARD);P(g,x+10,y+12,1,2,CROSS);
+  return outline(c,'#2a1f16')})();
 // how deep Gottwald lies under the ground surface (the same in every level, as in the Žižka fight)
 const GOTT_DEPTH=26;
 function buildUnder(){const out=[],r=rng(4242+level);
@@ -606,7 +613,7 @@ function buildUnder(){const out=[],r=rng(4242+level);
   const put=(img,x,y)=>{if(fits(x,y,img.width,img.height)&&free(x,y,img.width,img.height)){out.push({img,x,y});return true}return false};
   // the big finds first, each at the first column on its list where it fits, deep down near the bottom
   const bury=(img,cols,kind)=>{for(const c of cols){const t=topOf(c);if(t>=MH)continue;const y=MH*T-3-img.height-(r()*4|0);if(put(img,c*T+(r()*8|0),y)){if(kind)out[out.length-1].kind=kind;return true}}return false};
-  bury(U_TREX,[96,100,92,104,88,108,180,184]);
+  bury(U_TREX_R,[130,132,128,134,136,126]);
   bury(U_TREAS,[150,153,146,157,62,66],'treasure');
   bury(U_WENC,[74,78,70,82]);bury(U_WENC,[188,192,184,196,160]);
   bury(U_CRUS,[42,46,38,50]);bury(U_CRUS,[134,138,130]);
@@ -1191,7 +1198,12 @@ const CANOPY=TREES6.map(([x,y,rr],i)=>{const c=mk(rr*2+8,rr*2+8),g=c.getContext(
 let PK=null;
 function inPark(x,y){return x>62&&x<444&&y>18&&y<streetY(x)-6}
 function newDog6(x,y,col,spd,leash){return{x,y,vx:0,vy:0,col,spd,ang:0,tx:x,ty:y,t:0,acc:0,lastA:null,leash,anim:0,barkCD:0,hitCD:0}}
-function initPark(){PK={me:{x:240,y:190,vx:0,vy:0,ang:0,anim:0},ego:10,mult:1,streak:0,outT:0,pop:[],done:0,
+function parkStars(f){const s=f/60;return s<=30?5:Math.max(0,5-Math.ceil((s-30)/10))}
+let parkResult=null;
+// a small pixel star
+function pixStar(x,y,on,col){const c=on?(col||'#ffc23a'):'#4a4560',d=on?'#8a5a10':'#2a2538';ctx.fillStyle=d;ctx.fillRect(x+3,y,2,1);ctx.fillRect(x+2,y+1,4,2);ctx.fillRect(x,y+3,8,2);ctx.fillRect(x+1,y+5,6,1);ctx.fillRect(x+1,y+6,2,2);ctx.fillRect(x+5,y+6,2,2);
+  ctx.fillStyle=c;ctx.fillRect(x+3,y+1,2,2);ctx.fillRect(x+1,y+3,6,2);ctx.fillRect(x+2,y+5,4,1);ctx.fillRect(x+2,y+6,1,1);ctx.fillRect(x+5,y+6,1,1)}
+function initPark(){PK={time:0,me:{x:240,y:190,vx:0,vy:0,ang:0,anim:0},ego:10,mult:1,streak:0,outT:0,pop:[],done:0,
   free:[newDog6(260,120,'#8a5a3a',.9),newDog6(380,220,'#2a2630',.9),newDog6(200,230,'#d8c08a',.7),newDog6(340,60,'#c9c2b4',.7)],
   owners:[{x:120,y:60,wp:0,dir:1,col:'#3d6fb8',dog:newDog6(130,70,'#1e1a1a',1,true)},{x:420,y:250,wp:60,dir:-1,col:'#c8362e',dog:newDog6(410,250,'#9a9692',1,true)}],
   passT:240,poo:[],pathPts:(()=>{const p=[];for(let k=0;k<=60;k++){const t=k/60;p.push([70+(440-70)*t,36+Math.sin(t*Math.PI*.9)*40+(250-36)*t*t])}return p})(),cx:0,cy:0};
@@ -1233,6 +1245,8 @@ function parkSpot(m=50){for(let n=0;n<40;n++){const x=70+Math.random()*370,y=24+
 const PASS_COLS=[['#5a8a3a','#c8a060'],['#d07a2a','#3a3030'],['#7a4a9a','#e8e0d0'],['#2a6a7a','#8a5a3a'],['#c84a8a','#f0f0f0']];
 function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
   if(k.done){k.done++;if(k.done>150){state='win';showWin()}return}
+  // time limit: 5 stars up to 30 s, then one star less every 10 s; at 0 stars the try is over
+  k.time++;if(parkStars(k.time)<=0){k.timeUp=true;state='over';shake=10;sfx.hurt();keys6.l=keys6.r=keys6.u=keys6.d=0;showOver();return}
   // our dog is half the size and 50 % faster than before
   moveMe6(me,(keys6.r-keys6.l)+joyV.x,(keys6.d-keys6.u)+joyV.y,MAX*1.5);
   // drift dust behind the paws while sliding
@@ -1287,7 +1301,7 @@ function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
     if(d.barkCD>0)d.barkCD--;if(angry&&d.barkCD<=0){d.barkCD=40;tone(260,150,.1,'square',.08);k.pop.push({x:d.x,y:d.y-8,t:'ŇAF!',life:30,col:'#fff6d8'})}
     if(d.hitCD>0)d.hitCD--;if(toMe<9&&d.hitCD<=0){d.hitCD=60;const nx=(me.x-d.x)/(toMe||1),ny=(me.y-d.y)/(toMe||1);me.vx+=nx*4;me.vy+=ny*4;egoAdd(-12,me.x,me.y+12);k.mult=1;k.streak=0;sfx.hurt();shake=8}}
   for(let i=k.pop.length-1;i>=0;i--){const p=k.pop[i];p.y-=.4;if(--p.life<=0)k.pop.splice(i,1)}
-  if(k.ego>=100&&!k.done){k.done=1;sfx.win();sfx.bark();k.pop.push({x:me.x,y:me.y-14,t:'KRÁL PARKU!',life:150,col:'#ffe27a'})}
+  if(k.ego>=100&&!k.done){k.done=1;k.stars=parkStars(k.time);parkResult={stars:k.stars,time:k.time};sfx.win();sfx.bark();k.pop.push({x:me.x,y:me.y-14,t:'KRÁL PARKU!',life:150,col:'#ffe27a'})}
   k.cx=Math.max(0,Math.min(PW-W,me.x-W/2));k.cy=Math.max(0,Math.min(PH-H,me.y-H/2))}
 function drawDog6(d,col,white,sc){ctx.save();ctx.translate(Math.round(d.x),Math.round(d.y));const s=(sc||1)*1.5,sh=s/1.5;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(Math.round(-6*sh),Math.round(-5*sh),Math.round(13*sh),Math.round(12*sh));ctx.rotate(d.ang+Math.PI/2);ctx.scale(s,s);
   const leg=Math.sin(d.anim)*1.5,dark=white?'#c9cfdd':'rgba(0,0,0,.35)';
@@ -1316,11 +1330,17 @@ function drawPark(){const k=PK;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(!k)
   const bx=W/2-80,by=6;ctx.fillStyle='rgba(20,17,31,.8)';ctx.fillRect(bx-46,by-2,212,16);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('RADOST',bx-42,by+6);
   ctx.fillStyle='#2a2538';ctx.fillRect(bx,by+1,160,10);const fw=Math.round(160*k.ego/100);for(let x=0;x<fw;x+=2){ctx.fillStyle=x<64?'#6cc04f':x<120?'#e8b52e':'#ff8f4a';ctx.fillRect(bx+x,by+1,2,10)}
   ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(Math.floor(k.ego)+'%',bx+158,by+6);
+  // time and stars under the radost bar
+  {const sec=Math.floor(k.time/60),st=parkStars(k.time),next=k.time/60<=30?30-k.time/60:10-((k.time/60-30)%10),ty=by+16;ctx.fillStyle='rgba(20,17,31,.8)';ctx.fillRect(bx-46,ty-1,212,12);
+    ctx.font='10px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=next<3&&!k.done&&(tick>>3)%2?'#ff8f4a':'#fff6d8';ctx.fillText('ČAS '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),bx-42,ty);
+    for(let i=0;i<5;i++){const blink=i===st-1&&next<3&&!k.done&&(tick>>3)%2;pixStar(bx+40+i*11,ty+1,i<st&&!blink)}
+    ctx.fillStyle='#a49fc0';ctx.textAlign='right';ctx.fillText(st>0&&!k.done?'hvězda dolů za '+Math.ceil(next)+' s':'',bx+164,ty)}
   if(k.done){ctx.fillStyle='rgba(0,0,0,'+Math.min(.6,k.done/80)+')';ctx.fillRect(0,0,W,H)}}
 function showParkHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Park za barákem</h2><p class="lvl">Level 6 · naplň radost</p>
   <ul style="text-align:left;max-width:34em"><li>Ovládáš psa <b>šipkami</b>. Má setrvačnost: rozjíždí se, brzdí a v rychlosti ho to v zatáčce nese.</li>
   <li><b>Obíhej psy</b>, volné i ty na vodítku. Do volných psů narazíš a odrazíš se. Zlatý oblouk ukazuje, kolik oběhu máš. Celý oběh = bonus radosti.</li>
   <li>Oběhy po sobě zvedají <b>násobič ×2, ×3…</b> Když se od psů vzdálíš, násobič zmizí.</li>
+  <li><b>Na čas:</b> do 30 s máš 5 hvězd, pak každých 10 s o hvězdu méně. Po 80 s je pokus pryč a jde se znovu.</li>
   <li>Psi na <b>vodítku</b> se po tobě vrhají. Náraz = méně radosti.</li>
   <li>Pozor na <b>bobky</b>, které psi občas nechají v trávě. Šlápnutí = méně radosti.</li>
   <li>Jsi nejrychlejší pes v parku. Naplň radost na 100 %!</li></ul>
@@ -1912,7 +1932,8 @@ function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h
   // the total score sits on the empty path, bottom left (the circled spot)
   if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-60,Math.round(iy+h*.56)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
     const out=(t,size,y,col)=>{ctx.font=size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tw=Math.ceil(ctx.measureText(t).width),x=Math.round(cxs-tw/2);ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)};
-    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),30,cys+11,'#ffc23a');out('pochoutky '+(sumTreats+treats)+' / '+(sumTotal+totalTreats),10,cys+42,'#fff6d8')
+    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),30,cys+11,'#ffc23a');{const tot=sumTotal+totalTreats,pct=tot?Math.round(100*(sumTreats+treats)/tot):0;out('POCHOUTKY '+pct+' %',10,cys+42,'#fff6d8')}
+    if(parkResult){const st=parkResult.stars;for(let i=0;i<5;i++)pixStar(cxs-27+i*11,cys+55,i<st)}
     // teaser bottom right, on the empty road
     {const rx=Math.round(W-8);ctx.font='10px '+FONT;for(const[t,y,col]of[['MORE LEVELS',H-34,'#fff6d8'],['COMING SOON!',H-23,'#ffc23a']]){const tw=Math.ceil(ctx.measureText(t).width),x=rx-tw;ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)}}}
   ctx.globalAlpha=1}
@@ -1922,7 +1943,7 @@ function showWin(){const bonus=lives*500;score+=bonus;hud();winShowT=tick;
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
-function showOver(){show(`<h2>${level===6?'Radost došla':level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
+function showOver(){show(`<h2>${level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
 function primary(){audioOn();if((state==='win'||state==='over'||state==='help')&&scr.hidden)return; // only act on a screen that is actually showing (not during the win celebration)
   if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1){newGame();startPre()}else goLevel(level)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
 
@@ -1990,7 +2011,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128230906';
+window.KEETY_BUILD='20261128232300';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
