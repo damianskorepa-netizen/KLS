@@ -975,7 +975,10 @@ function updateMini(){
   }
 }
 function stealBurt(){const m=mini,lb=lureBox();m.stolen=true;m.lure=0;m.hpShow=0;score+=300;sfx.coin();sfx.boss();burst(lb.hx,lb.hy+8,['#ffe27a','#fff','#f3a47c'],14,1.8);popup(lb.hx-10,lb.hy-6,'+300');
-  miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;hud()}
+  miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;
+  // a good buřtík makes the dog happy: +1 radost
+  if(lives<EGO_MAX){lives++;popup(dog.x-14,dog.y-24,'+1 RADOST','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-34,'RADOST MAX!','#ffb84a');sfx.check()}}
+  hud()}
 function hitMini(){const m=mini;m.hp--;addBark();dog.vy=keys.jump?-7.5:-6;score+=500;stomps++;sfx.stomp();sfx.ouch();burst(m.x+7,m.y,['#fff','#ffe27a','#b8433a'],12,2);popup(m.x,m.y-8,'+500');hud();
   if(m.hp<=0){m.lure=0;m.bread=false;miniGo('leave');miniSay('No jo, vyhráls, pejsku.',150)}
   // before the last life he holds out a good buřtík again: steal it, then the last jump finishes him

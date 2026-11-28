@@ -979,7 +979,10 @@ function updateMini(){
   }
 }
 function stealBurt(){const m=mini,lb=lureBox();m.stolen=true;m.lure=0;m.hpShow=0;score+=300;sfx.coin();sfx.boss();burst(lb.hx,lb.hy+8,['#ffe27a','#fff','#f3a47c'],14,1.8);popup(lb.hx-10,lb.hy-6,'+300');
-  miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;hud()}
+  miniSay('Hej! To je můj buřtík!',90);miniGo('shuffle');m.inv=40;
+  // a good buřtík makes the dog happy: +1 radost
+  if(lives<EGO_MAX){lives++;popup(dog.x-14,dog.y-24,'+1 RADOST','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-34,'RADOST MAX!','#ffb84a');sfx.check()}}
+  hud()}
 function hitMini(){const m=mini;m.hp--;addBark();dog.vy=keys.jump?-7.5:-6;score+=500;stomps++;sfx.stomp();sfx.ouch();burst(m.x+7,m.y,['#fff','#ffe27a','#b8433a'],12,2);popup(m.x,m.y-8,'+500');hud();
   if(m.hp<=0){m.lure=0;m.bread=false;miniGo('leave');miniSay('No jo, vyhráls, pejsku.',150)}
   // before the last life he holds out a good buřtík again: steal it, then the last jump finishes him
@@ -2040,7 +2043,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128232854';
+window.KEETY_BUILD='20261128233140';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
