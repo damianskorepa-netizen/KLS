@@ -1900,12 +1900,16 @@ function hide(){scr.hidden=true}
 function showTitle(){show(`<h1>Power of the ňaf</h1><p class="lvl">Level 1 · Park Vítkov</p>
   <ul><li><b class="sys">← →</b> běh &nbsp; <b>MEZERNÍK</b> skok</li><li>Sbírej buřtíky, kostičky a piškoty</li><li>Kočkám skoč na hlavu, nebo na ně štěkni <b>X</b> zezadu</li><li>Doběhni k soše Jana Žižky… a pak zpátky domů</li></ul>
   <button type="button" id="go">HRÁT</button><small>mezerník nebo klik</small>`)}
-function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h;if(W/H>r){w=W;h=W/r}else{h=H;w=H*r}const ix=(W-w)/2,iy=(H-h)/2,a=Math.min(1,(tick-winShowT)/40);
+function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h;if(W/H>r){w=W;h=W/r}else{h=H;w=H*r}
+  // zoomed in a bit and framed from the top of the title, so KRÁLOVNA PARKU sits higher and bigger on the screen
+  {const z=Math.min(1.2,.97*W/(.8*w));w*=z;h*=z}const ix=(W-w)/2,iy=Math.max(H-h,Math.min(0,H*.04-h*.135)),a=Math.min(1,(tick-winShowT)/40);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ix,iy,w,h);ctx.imageSmoothingEnabled=false;
   // the total score sits on the empty path, bottom left (the circled spot)
-  if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-54,Math.round(iy+h*.5)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
+  if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-60,Math.round(iy+h*.56)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
     const out=(t,size,y,col)=>{ctx.font=size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tw=Math.ceil(ctx.measureText(t).width),x=Math.round(cxs-tw/2);ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)};
-    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),30,cys+11,'#ffc23a');out('pochoutky '+(sumTreats+treats)+' / '+(sumTotal+totalTreats),10,cys+42,'#fff6d8')}
+    out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),30,cys+11,'#ffc23a');out('pochoutky '+(sumTreats+treats)+' / '+(sumTotal+totalTreats),10,cys+42,'#fff6d8')
+    // teaser bottom right, on the empty road
+    {const rx=Math.round(W-8);ctx.font='10px '+FONT;for(const[t,y,col]of[['MORE LEVELS',H-34,'#fff6d8'],['COMING SOON!',H-23,'#ffc23a']]){const tw=Math.ceil(ctx.measureText(t).width),x=rx-tw;ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)}}}
   ctx.globalAlpha=1}
 function showWin(){const bonus=lives*500;score+=bonus;hud();winShowT=tick;
   if(level===6){$('hud').style.opacity=0;show(`<button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`);scr.classList.add('final');return}
@@ -1957,7 +1961,7 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joyV.x=joyV.y=0;knob.style.transform=''};
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 const coarseMQ=matchMedia('(pointer:coarse)');
-function syncTouchUI(){const park=level===6&&state==='play';joyEl.hidden=!(coarseMQ.matches&&park);$('corner').classList.toggle('park',level===6);$('pad').style.visibility=park?'hidden':''}
+function syncTouchUI(){const park=level===6&&(state==='play'||state==='win');joyEl.hidden=!(coarseMQ.matches&&level===6&&state==='play');$('corner').classList.toggle('park',level===6);$('pad').style.visibility=park?'hidden':''}
 function setFsMode(on){document.body.classList.toggle('fsmode',on);$('fs').textContent=on?'ZPĚT':'CELÁ OBRAZOVKA';fit()}
 $('fs').addEventListener('click',()=>{audioOn();const d=document,el=d.documentElement;
   if(document.body.classList.contains('fsmode')){if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}setFsMode(false);return}
