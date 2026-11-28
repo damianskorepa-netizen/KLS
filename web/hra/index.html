@@ -1739,14 +1739,16 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Pixelify S
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128192752';
+window.KEETY_BUILD='20261128193136';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
-  var u=document.getElementById('upd');u.onclick=function(){location.reload()};
+  // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
+  function fresh(b){location.replace(location.pathname+'?v='+b)}
+  var nb=null,u=document.getElementById('upd');u.onclick=function(){fresh(nb||Date.now())};
   function chk(atStart){fetch('../version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
-    if(!v||!v.build||v.build===window.KEETY_BUILD)return;
+    if(!v||!v.build||v.build===window.KEETY_BUILD)return;nb=v.build;
     // right after launch: just load the new game; mid-game: ask, so progress is not lost
-    if(atStart&&sessionStorage.getItem('keetyReload')!==v.build){sessionStorage.setItem('keetyReload',v.build);location.reload()}else u.hidden=false;
+    if(atStart&&sessionStorage.getItem('keetyReload')!==v.build){sessionStorage.setItem('keetyReload',v.build);fresh(v.build)}else u.hidden=false;
   }).catch(function(){})}
   chk(true);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)chk(false)});

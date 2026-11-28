@@ -18,11 +18,13 @@ $update = @"
 window.KEETY_BUILD='$build';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
-  var u=document.getElementById('upd');u.onclick=function(){location.reload()};
+  // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
+  function fresh(b){location.replace(location.pathname+'?v='+b)}
+  var nb=null,u=document.getElementById('upd');u.onclick=function(){fresh(nb||Date.now())};
   function chk(atStart){fetch('../version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
-    if(!v||!v.build||v.build===window.KEETY_BUILD)return;
+    if(!v||!v.build||v.build===window.KEETY_BUILD)return;nb=v.build;
     // right after launch: just load the new game; mid-game: ask, so progress is not lost
-    if(atStart&&sessionStorage.getItem('keetyReload')!==v.build){sessionStorage.setItem('keetyReload',v.build);location.reload()}else u.hidden=false;
+    if(atStart&&sessionStorage.getItem('keetyReload')!==v.build){sessionStorage.setItem('keetyReload',v.build);fresh(v.build)}else u.hidden=false;
   }).catch(function(){})}
   chk(true);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)chk(false)});
@@ -40,6 +42,4 @@ $game = "<!doctype html>`n<html lang=""cs""><head><meta charset=""utf-8"">" +
 $sw = "$root\web\sw.js"
 $t = [IO.File]::ReadAllText($sw) -replace "const VERSION = '[^']*'", ("const VERSION = 'keety-" + $build + "'")
 [IO.File]::WriteAllText($sw, $t, $enc)
-# Netlify: never let browsers keep an old game or service worker
-[IO.File]::WriteAllText("$root\web\_headers", "/*`n  Cache-Control: no-cache`n/manifest.webmanifest`n  Content-Type: application/manifest+json`n", $enc)
 "built $build"
