@@ -1,13 +1,13 @@
-<title>Ketty Life Simulator</title>
+<title>Power of the ňaf</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
 <style>
 /* Layout: one-screen arcade cabinet — pixel canvas centred on a dark Žižkov night, HUD and screens overlaid. Single dark theme by choice. */
 :root{
   --bg:#16131f; --frame:#2b2640; --ink:#f4efe2; --muted:#a49fc0;
   --burt:#e8a33d; --red:#d9544a; --grass:#6cc04f;
-  --pix:"DotGothic16","Courier New",monospace;
+  --pix:"Jersey 10","Courier New",monospace;
   --s:3;
   color-scheme:dark;
 }
@@ -100,7 +100,7 @@ body.fsmode #pad button{pointer-events:auto; opacity:.72}
 <div id="rotate">Otoč telefon na šířku – hraje se líp.</div>
 <div id="pad">
   <div><button id="bL" type="button" aria-label="Doleva">◀</button><button id="bR" type="button" aria-label="Doprava">▶</button></div>
-  <div><button id="bH" type="button">HAF</button><button id="bJ" class="jump" type="button">SKOK</button></div>
+  <div><button id="bH" type="button">ŇAF</button><button id="bJ" class="jump" type="button">SKOK</button></div>
 </div>
 <p id="help"><kbd class="sys">←</kbd> <kbd class="sys">→</kbd> běh &nbsp;·&nbsp; <kbd>MEZERNÍK</kbd> skok &nbsp;·&nbsp; <kbd>X</kbd> štěk &nbsp;·&nbsp; <kbd>M</kbd> zvuk</p>
 
@@ -111,7 +111,7 @@ const H=192,T=16,MW=252,MH=12,SC=2;
 const W=(()=>{try{if(matchMedia('(pointer:coarse)').matches){const a=Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height);return Math.max(320,Math.min(432,Math.round(H*a/2)*2))}}catch(_){}return 320})();
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');cv.width=W*SC;cv.height=H*SC;
 ctx.imageSmoothingEnabled=false;
-const FONT="'DotGothic16','Courier New',monospace";
+const FONT="'Jersey 10','Courier New',monospace";
 
 /* ---------- helpers ---------- */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -495,6 +495,8 @@ const U_GOTT=(()=>{const c=mk(46,18),g=c.getContext('2d');
   line(g,20,4,45,0,'#5a3820');line(g,20,5,45,1,'#5a3820');line(g,20,6,45,2,'#7a5232');P(g,33,1,3,1,'#c8362e');P(g,34,0,1,3,'#c8362e');
   const Gd='#e8b52e';P(g,26,9,17,6,'#3a2414');P(g,28,10,1,4,Gd);P(g,29,11,1,1,Gd);P(g,30,10,1,1,Gd);P(g,30,12,1,1,Gd);P(g,32,13,1,1,Gd);P(g,34,10,1,3,Gd);P(g,35,10,2,1,Gd);P(g,35,13,2,1,Gd);P(g,37,12,1,1,Gd);P(g,36,11,2,1,Gd);P(g,39,13,1,1,Gd);
   return outline(c,'#120c08')})();
+// how deep Gottwald lies under the ground surface (the same in every level, as in the Žižka fight)
+const GOTT_DEPTH=26;
 function buildUnder(){const out=[],r=rng(4242+level);
   const fits=(x,y,w,h)=>{if(y+h>MH*T-2)return false;for(let c=Math.floor(x/T);c<=Math.floor((x+w-1)/T);c++){if(c<0||c>=MW)return false;const t=topOf(c);if(t>=MH||y<(t+1)*T+2)return false;for(let ry=Math.floor(y/T);ry<=Math.floor((y+h-1)/T);ry++)if(map[ry][c]!=='#')return false}return true};
   const put=(img,x,y)=>{if(fits(x,y,img.width,img.height)){out.push({img,x,y});return true}return false};
@@ -504,7 +506,8 @@ function buildUnder(){const out=[],r=rng(4242+level);
     if(r()<.55){const d=deep[r()*deep.length|0];put(d,x+(r()*10|0),Math.max((t+2)*T+6,(MH*T-4)-d.height-(r()*18|0)))}}
   [62,125,170].forEach(c=>{const t=topOf(c);put(U_SLEEP,c*T,(t+1)*T+3)});
   put(U_CHEST,113*T+4,MH*T-16);
-  if(put(U_GOTT,203*T,MH*T-22))out[out.length-1].kind='gott';
+  // Gottwald's coffin lies right under the ceremonial space (flags and fire bowls)
+  {const C=cerLayout(),gx=C?Math.round((C.br[0]+C.br[1])/2-U_GOTT.width/2):203*T,gy=C?C.gy+GOTT_DEPTH:MH*T-22;if(put(U_GOTT,gx,gy)||put(U_GOTT,gx,MH*T-22))out[out.length-1].kind='gott'}
   return out}
 /* ---------- ceremonial space west of the memorial: flagpoles with Czech flags and fire bowls ---------- */
 // youth football pitch west of the park path: artificial turf, white lines, a goal, floodlight; fence drawn separately in front
@@ -609,7 +612,9 @@ function buildLevel(lv=level){
     boss={x:(16+dx)*T,y:9*T-40,w:16,h:40,vx:0,vy:0,face:-1,hp:10,st:lv===4?'wait':'none',t:0,inv:0,say:'',sayT:0,anim:0,throws:0,onGround:true};
     maces=[];horseRun=null;zb={x:(14+dx)*T,y:9*T-38,w:36,h:38,foot:false,vx:0,vy:0,face:-1,hp:6,st:lv===2?'wait':'none',t:0,inv:0,say:'',sayT:0,anim:0,onGround:true};
     mini={st:'gone',door:0,hp:0,x:-999,y:0,w:1,h:1,lure:0,stolen:true};
-    return;
+    // in the Žižka fight Gottwald's coffin stays buried under the ceremonial space too
+     under=[];if(lv===2){const C=cerLayout();under.push({img:U_GOTT,x:Math.round((C.br[0]+C.br[1])/2-U_GOTT.width/2),y:C.gy+GOTT_DEPTH,kind:'gott'})}
+     return;
   }
   // 1) Na Ohradě 4 — sidewalk in front of the panel block, steps up to the footbridge
   G(0,11,10); G(12,12,9); G(13,13,8); G(14,15,7);
@@ -667,6 +672,12 @@ function buildLevel(lv=level){
   mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:5,bread:false,st:lv===1?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1,hpShow:0,onGround:true,door:0};
 }
 let arena,A1,A2,boss,mini,combs=[],lamps=[],TOIX=0,pits=[];
+// excavation barrier behind a pit: posts on both edges, red-white tape in two sagging rows and a small VÝKOP sign
+function tapeCanvas(w){const W2=w+8,H2=26,c=mk(W2,H2),g=c.getContext('2d');
+  for(const x of[1,W2-3]){P(g,x,4,2,22,'#d8d2c4');P(g,x,4,1,22,'#f2eee4');for(let y=6;y<26;y+=6)P(g,x,y,2,3,'#c8302a')}
+  for(const[y0,sag]of[[6,3],[13,2]])for(let x=3;x<W2-3;x++){const t=(x-3)/(W2-6),y=Math.round(y0+Math.sin(t*Math.PI)*sag);P(g,x,y,1,2,((x>>2)%2)?'#f4f1ea':'#d8342c')}
+  const sx=Math.round(W2/2)-11;P(g,sx,15,22,9,'#f0c020');P(g,sx,15,22,1,'#fff09a');P(g,sx,23,22,1,'#8a6a10');P(g,sx+10,13,2,2,'#6a6a6a');
+  g.font='bold 6px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1a1410';g.fillText('VÝKOP',sx+11,19.5);return c}
 function pitCanvas(w,h,seed){const c=mk(w,h),g=c.getContext('2d'),r=rng(seed*31+7);
   P(g,0,0,w,h,'#1c1712');
   for(let y=0;y<h;y+=2){P(g,0,y,3+(r()*2|0),2,'#3a2a1e');P(g,w-3-(r()*2|0),y,3,2,'#2a1f16')}
@@ -688,7 +699,31 @@ function pitCanvas(w,h,seed){const c=mk(w,h),g=c.getContext('2d'),r=rng(seed*31+
 
 /* ---------- audio (8-bit) ---------- */
 let AC=null,master=null,muted=false;
-function audioOn(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){}}
+function audioOn(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);setTimeout(bakeNaf,0)}if(AC.state==='suspended')AC.resume()}catch(e){}}
+// "ňaf": a voiced yap (nasal onset ň, vowel formants a, breathy f tail); the bark cycles through three voices: 1 small bichon, 5 squeaky, 2 double ňaf-ňaf.
+// Each voice is rendered ONCE into a sound buffer in the background (OfflineAudioContext); a bark then only plays that buffer,
+// so barking costs one tiny node instead of building a filter network in the middle of the game.
+const NAF_VOICES=[
+  [{f0:720,fp:1150,f1:760,dur:.16,F:[950,1900],nas:.03,tail:.12}],
+  [{f0:1100,fp:1600,f1:950,dur:.13,F:[1200,2400],nas:.02,tail:.1,vib:38}],
+  [{f0:720,fp:1100,f1:740,dur:.13,F:[950,1900],nas:.025,tail:.1},{f0:820,fp:1300,f1:880,dur:.14,F:[1000,2000],nas:.025,tail:.12,at:.17}]];
+let NAF_BUF=null,nafI=0,nafBaking=false;
+function nafV(c,t,p,dest,noise){const D=p.dur,o=c.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(p.f0,t);o.frequency.linearRampToValueAtTime(p.fp,t+D*.3);o.frequency.exponentialRampToValueAtTime(p.f1,t+D);
+  if(p.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=p.vib;lg.gain.value=p.fp*.06;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+D+.05)}
+  const nas=c.createBiquadFilter();nas.type='lowpass';nas.Q.value=1;nas.frequency.setValueAtTime(350,t);nas.frequency.exponentialRampToValueAtTime(5000,t+p.nas);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.012);g.gain.setValueAtTime(.35,t+D*.55);g.gain.exponentialRampToValueAtTime(.001,t+D);
+  o.connect(nas);p.F.forEach((f,i)=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=5;const bg=c.createGain();bg.gain.value=i?1.2:2;nas.connect(b);b.connect(bg);bg.connect(g)});
+  g.connect(dest);o.start(t);o.stop(t+D+.02);
+  const s=c.createBufferSource();s.buffer=noise;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;const ng=c.createGain(),ts=t+D*.62;ng.gain.setValueAtTime(0,ts);ng.gain.linearRampToValueAtTime(p.tail,ts+.015);ng.gain.exponentialRampToValueAtTime(.001,ts+.09);s.connect(hp);hp.connect(ng);ng.connect(dest);s.start(ts);s.stop(ts+.12)}
+function bakeNaf(){if(NAF_BUF||nafBaking||!AC)return;const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;nafBaking=true;
+  const sr=AC.sampleRate;Promise.all(NAF_VOICES.map(v=>{const len=Math.ceil(sr*.5),c=new OAC(1,len,sr);
+    const n=Math.floor(sr*.4),noise=c.createBuffer(1,n,sr),d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    v.forEach(p=>nafV(c,.005+(p.at||0),p,c.destination,noise));
+    return new Promise((res,rej)=>{c.oncomplete=e=>res(e.renderedBuffer);const r=c.startRendering();if(r&&r.then)r.then(res,rej)})}))
+  .then(b=>{NAF_BUF=b.map(x=>x&&x.getChannelData?x:x.renderedBuffer)}).catch(()=>{nafBaking=false})}
+function nafSound(){if(!AC||muted)return;try{if(!NAF_BUF){bakeNaf();tone(1500,950,.07,'square',.06);tone(1650,1050,.06,'square',.05,.09);return}
+  const s=AC.createBufferSource();s.buffer=NAF_BUF[nafI++%3];s.connect(master);s.start(AC.currentTime+.005)}catch(e){}}
 function tone(f0,f1,dur,type='square',vol=.1,at=0){if(!AC||muted)return;const t=AC.currentTime+Math.max(0,at);const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)}
 const sfx={
   jump:()=>tone(260,620,.14,'square',.07),
@@ -838,7 +873,7 @@ function drawPre(){const t=cutT;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
 function updateIntro(){cutT++;cam=0;
   if(cutT===44){introDoor=1;tone(260,140,.3,'sawtooth',.05)}
   if(cutT>=50&&cutT<92){dog.x+=1.2;dog.vx=1.2;dog.anim+=.11}else dog.vx=0;
-  if(cutT===96){sfx.bark();popup(dog.x,dog.y-12,'HAF!','#ffe27a')}
+  if(cutT===96){sfx.bark();popup(dog.x,dog.y-12,'ŇAF!','#ffe27a')}
   if(cutT===130)introDoor=0;
   if(cutT>=INTRO_END)endIntro()}
 function endIntro(){state='play';introDoor=0;$('hud').style.opacity=1;if(dog.x<doorX()+40)dog.x=doorX()+40-7;dog.vx=0}
@@ -883,7 +918,7 @@ function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return
       if(b.t<44){b.vx=0;b.anim+=(b.t>>3)%2;if(b.t%6===0)burst(cxB-b.face*14,gy,['#cfc8ba','#a39e90'],2,.6)}
       else if(b.pause>0){b.vx=0;if(--b.pause===0){b.face=-b.face;tone(220,110,.25,'sawtooth',.05)}if(b.pause%3===0)burst(cxB,gy,['#cfc8ba'],2,.8)}
       else{b.vx=b.face*(4.6+lost*.12);b.anim+=3;if(b.t%3===0)burst(cxB-b.face*18,gy-2,['#cfc8ba','#ffe27a'],2,.6);if(b.t%10===0)sfx.bump()}break;
-    case 'dizzy':b.vx=0;if(b.t>(b.dz||80)){b.dz=0;zbGo('trot')}break;
+    case 'dizzy':b.vx=0;if(b.t>(b.dz||80)){b.dz=0;zbGo(b.foot?'walk2':'trot')}break;
     case 'slam':b.vx=0;b.face=tw;if(b.t===1)zbSay('Palcát!',40);
       if(b.t===30){shake=16;sfx.bump();sfx.stomp();const s=2.4+lost*.12;waves.push({x:cxB,vx:-s},{x:cxB,vx:s});burst(cxB+b.face*18,gy,['#cfc8ba','#fff'],10,2)}
       if(b.t>80)zbGo('trot');break;
@@ -895,7 +930,9 @@ function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return
     // phase 2: on foot, throws maces
     case 'walk2':b.face=tw;b.vx=tw*(.9+(3-b.hp)*.08);b.anim++;if(b.t>90-(3-b.hp)*8)zbGo(Math.random()<.6?'throw':'slam2');break;
     case 'throw':b.vx=0;{const n=2+((3-b.hp)>1?1:0),cyc=(b.t-1)%54,k=Math.floor((b.t-1)/54);if(k<n){if(cyc===0){b.face=tw;tone(880,1320,.18,'square',.05);if(k===0)zbSay(zbSpeech(['Palcát!','Pozor, psisko!','Uhni, jestli umíš!']),50)}
-        if(cyc===34){maces.push({x:cxB+b.face*10,y:9*T-8,vx:b.face*(3+(3-b.hp)*.15),vy:0,g:0,r:0});sfx.jump();tone(300,140,.15,'sawtooth',.06)}}
+        // about every third mace flies higher: stay on the ground and let it pass over you (jumping into it hurts)
+        if(cyc===0)b.hiMace=Math.random()<.35;
+        if(cyc===34){maces.push({x:cxB+b.face*10,y:9*T-(b.hiMace?26:8),vx:b.face*(3+(3-b.hp)*.15),vy:0,g:0,r:0});sfx.jump();tone(b.hiMace?420:300,140,.15,'sawtooth',.06)}}
       if(b.t>54*n+24)zbGo('walk2')}break;
     case 'slam2':b.vx=0;b.face=tw;if(b.t===24){shake=12;sfx.stomp();waves.push({x:cxB,vx:-2.4},{x:cxB,vx:2.4});burst(cxB+b.face*8,gy,['#cfc8ba','#fff'],8,1.6)}if(b.t>70)zbGo('walk2');break;
     case 'hurt':fleeFrom(b,A2,b.foot?2.2:2.6);if(b.t>10&&b.vx===0&&b.onGround)zbGo(b.foot?'throw':'charge');break;
@@ -910,8 +947,11 @@ function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return
   if(b.st==='hurt'&&b.hitWall)b.vx=0;
   moveY(b);
   if(horseRun){horseRun.x+=horseRun.vx;if(!horseRun.back&&(horseRun.x>A2.r+60||horseRun.x<A2.l-80))horseRun.vx=0}
-  for(let i=maces.length-1;i>=0;i--){const m=maces[i];m.x+=m.vx;m.y+=m.vy;m.vy+=m.g===undefined?.17:m.g;m.r+=.45;
-    if(state==='play'&&dog.inv<=0&&hit(dog,{x:m.x-3,y:m.y-3,w:6,h:6}))die();
+  for(let i=maces.length-1;i>=0;i--){const m=maces[i];m.x+=m.vx;m.y+=m.vy;m.vy+=m.g===undefined?.17:m.g;m.r+=m.ref?.9:.45;
+    // a mace barked back flies at Žižka: it can't hurt the dog, and if it hits him he's stunned long enough to jump on
+    if(m.ref){if(b.st!=='defeat'&&b.st!=='dismount'&&hit({x:m.x-4,y:m.y-4,w:8,h:8},b)){maces.splice(i,1);zbGo('dizzy');b.dz=160;b.vx=0;shake=14;sfx.bump();sfx.ouch();
+        zbSay(['Au! Můj vlastní palcát!','Jůůů… hvězdičky…','To nebylo fér, psisko!'][Math.random()*3|0],90);popup(b.x+b.w/2-18,b.y-12,'OMRÁČEN!','#ffe27a');burst(m.x,m.y,['#ffe27a','#fff','#86ab9b'],14,1.8);continue}}
+    else if(state==='play'&&dog.inv<=0&&hit(dog,{x:m.x-3,y:m.y-3,w:6,h:6}))die();
     if(m.y>gy-2||m.x<A2.l-20||m.x>A2.r+20){burst(m.x,gy-2,['#86ab9b','#cfc8ba'],5,1);if(m.y>gy-2)sfx.bump();maces.splice(i,1)}}
   if(state==='play'&&b.st!=='defeat'&&b.st!=='dismount'&&hit(dog,b)){
     const charging=b.st==='charge'&&b.t>=44;
@@ -1112,7 +1152,7 @@ function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
     const d=o.dog,toMe=Math.hypot(me.x-d.x,me.y-d.y);const angry=toMe<90;
     moveDog6(d,(angry?me.x:o.x+8)-d.x,(angry?me.y:o.y+6)-d.y,angry?2.1:1.2,angry?.22:.12);
     const L=30,ld=Math.hypot(d.x-o.x,d.y-o.y);if(ld>L){d.x=o.x+(d.x-o.x)/ld*L;d.y=o.y+(d.y-o.y)/ld*L;d.vx*=.5;d.vy*=.5}
-    if(d.barkCD>0)d.barkCD--;if(angry&&d.barkCD<=0){d.barkCD=40;tone(260,150,.1,'square',.08);k.pop.push({x:d.x,y:d.y-8,t:'HAF!',life:30,col:'#fff6d8'})}
+    if(d.barkCD>0)d.barkCD--;if(angry&&d.barkCD<=0){d.barkCD=40;tone(260,150,.1,'square',.08);k.pop.push({x:d.x,y:d.y-8,t:'ŇAF!',life:30,col:'#fff6d8'})}
     if(d.hitCD>0)d.hitCD--;if(toMe<9&&d.hitCD<=0){d.hitCD=60;const nx=(me.x-d.x)/(toMe||1),ny=(me.y-d.y)/(toMe||1);me.vx+=nx*4;me.vy+=ny*4;egoAdd(-12,me.x,me.y+12);k.mult=1;k.streak=0;sfx.hurt();shake=8}}
   for(let i=k.pop.length-1;i>=0;i--){const p=k.pop[i];p.y-=.4;if(--p.life<=0)k.pop.splice(i,1)}
   if(k.ego>=100&&!k.done){k.done=1;sfx.win();sfx.bark();k.pop.push({x:me.x,y:me.y-14,t:'KRÁL PARKU!',life:150,col:'#ffe27a'})}
@@ -1404,7 +1444,9 @@ function updateBoss(){
   if(b.st==='run'||b.st==='intro'){
     if(state==='play'&&hit(dog,b)){
       if(stompOK(b,.5)){dog.vy=keys.jump?-7.5:-6;sfx.bump();if(b.sayT<=0)say(['Hihi, to lechtá!','Na mě neplatíš!','Marně, kudrnko!'][Math.random()*3|0],50)}
-      else if(hit(dog,core(b,3,8)))startFinale()}
+      else if(hit(dog,core(b,3,8))){
+        // she can't be beaten: the level counts only once she has reached full speed and then catches you; caught earlier = try again
+        if(b.spd>=7.5)startFinale();else paniRetry()}}
   }else if(state==='play'&&b.st!=='defeat'&&hit(dog,b)){
     if(b.st==='charge'&&b.t>=40){if(dog.inv<=0)die()}
     else if(stompOK(b,.5)){if(b.inv<=0)hitBoss();else dog.vy=-5}
@@ -1420,6 +1462,9 @@ function updateBoss(){
   cats.forEach(ct=>{if(ct.alive&&!ct.kick&&ct.y+ct.h>=ty*T-2&&ct.y+ct.h<=ty*T+2&&ct.x+ct.w>tx*T&&ct.x<tx*T+T)kickCat(ct)});
 }
 function kickCat(ct){ct.alive=false;ct.kick=1;ct.vy=-3.5;ct.vx=dog.face*1;score+=200;stomps++;popup(ct.x,ct.y-6,'+200');sfx.stomp();hud()}
+function paniRetry(){const b=boss;sfx.hurt();shake=10;placeDog(cpX);dog.vx=dog.vy=0;dog.inv=90;combs.length=0;
+  b.x=A2.r-4*T;b.vx=0;bossGo('intro');b.t=60;b.spd=2.4;b.passN=0;say(['Mám tě! Ale to se nepočítá… znova!','Moc brzo, kudrnko! Ještě jednou!','Chycená! Zkus vydržet déle!'][Math.random()*3|0],90);
+  popup(dog.x-18,dog.y-16,'ZKUS TO ZNOVA','#ffe27a')}
 function die(){if(state!=='play')return;state='dying';deathT=110;dog.vy=-6;dog.vx=0;sfx.hurt()}
 function respawn(){placeDog(cpX);dog.inv=120;state='play';cam=Math.max(0,dog.x-W*.4);
   if(arena===A1&&mini.hp>0){mini.x=A1.r-48;if(mini.stolen){mini.lure=0;miniGo('shuffle')}else{mini.lure=10;miniGo('guard')}miniSay('Zase ty?',60)}
@@ -1435,12 +1480,16 @@ const EGO_MAX=7;
 function bark(){if(barkCD>0||state!=='play')return;barkCD=26;
   if(barkCharges<=0){tone(220,180,.08,'triangle',.05);popup(dog.x-4,dog.y-12,'…','#9a96b8');return}barkCharges--;
   const tier=lives>=EGO_MAX?2:lives>=3?1:0,range=tier===2?150:tier===1?100:80;
-  if(tier===0){tone(1500,950,.07,'square',.06);tone(1650,1050,.06,'square',.05,.09);popup(dog.x-2,dog.y-14,'ŇUF!','#fff6d8')}
-  else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'HAF!','#ffe27a')}
+  if(tier===0){nafSound();popup(dog.x-2,dog.y-14,'ŇAF!','#fff6d8')}
+  else if(tier===1){sfx.bark();popup(dog.x-2,dog.y-14,'ŇAF!','#ffe27a')}
   else{tone(170,60,1.1,'sawtooth',.13);tone(120,45,1.2,'square',.08,.03);tone(260,90,.8,'sawtooth',.06,.06);tone(90,40,1.3,'triangle',.18,.1);shake=12;popup(dog.x-12,dog.y-16,'RAAAWR!','#ffb84a')}
   rings.push({x:dog.x+7+dog.face*10,y:dog.y+6,dir:dog.face,r:4,life:tier===2?30:22,tier});
   if(level===1&&arena===A1&&mini.bread&&mini.st!=='leave'&&mini.st!=='bread'){const dxm=(mini.x+7)-(dog.x+7);if(dxm*dog.face>0&&Math.abs(dxm)<range+20){const lb=lureBox();mini.bread=false;mini.lure=0;miniSay('Můj chleba!',80);popup(lb.hx-16,lb.hy-8,'CHLEBA DOLE!','#9fe07a');
     for(let i=0;i<10;i++)parts.push({x:lb.hx,y:lb.hy+8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,life:40,col:i%2?'#b08850':'#7aa05a',g:.15});tone(400,150,.25,'square',.06)}}
+  // a bark sends Žižka's maces flying back at him
+  if(level===2)for(const m of maces){if(m.ref)continue;const dxm=m.x-(dog.x+7),dym=Math.abs(m.y-(dog.y+6));
+    if(dxm*dog.face>-6&&Math.abs(dxm)<range&&dym<40){const dir=Math.sign((zb.x+zb.w/2)-m.x)||dog.face;m.ref=true;m.vx=dir*Math.max(3.6,Math.abs(m.vx)*1.3);m.vy=0;m.g=0;m.y=Math.min(m.y,9*T-14);
+      popup(m.x-14,m.y-12,'ZPÁTKY!','#9fe0b0');burst(m.x,m.y,['#fff','#9fe0b0'],8,1.4);tone(600,1200,.12,'square',.05)}}
   // a bark into Žižka's charge stops the horse dead and leaves him dizzy long enough to jump on him
   if(level===2&&zb.st==='charge'){const dxz=(zb.x+zb.w/2)-(dog.x+7);if((dxz*dog.face>0&&Math.abs(dxz)<range+40)||Math.abs(dxz)<34){
     zb.vx=0;zbGo('dizzy');zb.dz=170;shake=14;sfx.bump();tone(520,180,.5,'square',.06);zbSay(['Hóóó! Koník se lekl!','Co to… točí se mi hlava…','Ten štěkot! Prr!'][Math.random()*3|0],90);
@@ -1469,11 +1518,13 @@ function bark(){if(barkCD>0||state!=='play')return;barkCD=26;
     }
     if(ct.y>H+20)ct.alive=false;
     if(state==='play'&&hit(dog,ct)){
-      if(stompOK(ct,.75)){
+      // generous: any landing from above the cat's middle counts (even at the very top of a jump), and only its lower body hurts
+      const fromAbove=!dog.onGround&&dog.vy>=-1.5&&dog.prevY+dog.h<=ct.y+ct.h*.9+4;
+      if(stompOK(ct,.9)||fromAbove){
         ct.alive=false;ct.sq=34;combo++;const pts=100*Math.min(8,Math.pow(2,combo-1));score+=pts;stomps++;
         addBark()
         dog.vy=keys.jump?-7:-4.6;sfx.stomp();burst(ct.x+7,ct.y+2,['#fff','#ffe27a'],8);popup(ct.x,ct.y-6,'+'+pts);hud();
-      }else if(!ct.scared&&dog.inv<=0&&hit(dog,core(ct,3,Math.round(ct.h*.35)))){die()}
+      }else if(!ct.scared&&dog.inv<=0&&hit(dog,core(ct,Math.round(ct.w*.3),Math.round(ct.h*.5)))){die()}
     }
   }
 }
@@ -1491,7 +1542,7 @@ function updateWin(){
   winT++;
   dog.vx=0;
   dog.vy=Math.min(dog.vy+.32,7);moveX(dog);moveY(dog);dog.anim+=Math.abs(dog.vx)*.09;
-  if(dog.onGround&&dog.vx===0&&(winT===70||winT===110)){dog.vy=-4;sfx.bark();popup(dog.x+2,dog.y-10,'HAF!','#ffe27a')}
+  if(dog.onGround&&dog.vx===0&&(winT===70||winT===110)){dog.vy=-4;sfx.bark();popup(dog.x+2,dog.y-10,'ŇAF!','#ffe27a')}
   if(winT<160&&winT%3===0)parts.push({x:cam+Math.random()*W,y:-4,vx:(Math.random()-.5)*.6,vy:Math.random()*.6+.4,life:200,col:['#e8a33d','#d9544a','#6cc04f','#62d0ff','#fff'][Math.random()*5|0],g:.01,conf:1});
   if(winT===170){if(level===2)goLevel(3);else showWin()}
 }
@@ -1592,7 +1643,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     if(windup&&(tick>>2)%2){ctx.font='bold 12px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#14111f';ctx.fillText('!',b.x+b.w/2+1,b.y-3);ctx.fillStyle='#ffe27a';ctx.fillText('!',b.x+b.w/2,b.y-4);ctx.fillStyle='#fff';ctx.fillRect(dx+(b.face>0?20:6),dy-2,2,2)}
     drawBubble(b,b.x+b.w/2,b.y-10)}  for(const w of waves){const fl=(tick>>1)%2;ctx.fillStyle='#e8e2d4';ctx.fillRect(Math.round(w.x)-4,9*T-8-fl,8,8+fl);ctx.fillStyle='#b9b2a3';ctx.fillRect(Math.round(w.x)-6,9*T-4,12,4);ctx.fillStyle='#fff';ctx.fillRect(Math.round(w.x)-2,9*T-10-fl,4,2)}
   // rubbish pits with flies
-  for(const p of pits){if(p.x0-cx>W||p.x0+p.img.width-cx<0)continue;ctx.drawImage(p.img,p.x0,p.top);
+  for(const p of pits){if(p.x0-cx>W||p.x0+p.img.width-cx<0)continue;if(!p.tape)p.tape=tapeCanvas(p.img.width);ctx.drawImage(p.tape,p.x0-4,p.top-p.tape.height+1);ctx.drawImage(p.img,p.x0,p.top);
     ctx.fillStyle='#0d0b08';for(let i=0;i<4;i++){const a=tick*.21+i*1.7;ctx.fillRect(Math.round(p.x0+p.img.width/2+Math.cos(a*1.3)*p.img.width*.35),Math.round(H-34+Math.sin(a*2.1)*6-i*3),1,1)}}
   // tiles
   const t0=Math.max(0,Math.floor(cx/T)),t1=Math.min(MW-1,t0+W/T+1);
@@ -1609,7 +1660,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     else if(c==='L'){ctx.fillStyle='#4c6b7a';for(let i=0;i<16;i+=8)ctx.fillRect(x+i,y-12,1,12);ctx.fillRect(x,y-13,16,2);ctx.fillStyle='#6f8f9e';ctx.fillRect(x,y-13,16,1);ctx.fillStyle='#4c6b7a';ctx.fillRect(x,y-7,16,1);ctx.drawImage(tBridge,x,y)}
     else if(c==='W'){ctx.drawImage(tBar,x,y);const gy=topOf(tx)*T;ctx.fillStyle='#5d636d';if(map[ty][tx-1]!=='W')ctx.fillRect(x+1,y+4,2,gy-y-4);if(map[ty][tx+1]!=='W')ctx.fillRect(x+13,y+4,2,gy-y-4)}}
   // buried things in the soil
-  if(level===1||level===3){ctx.globalAlpha=.82;for(const u of under){if(u.x-cx>W||u.x+u.img.width-cx<0)continue;ctx.drawImage(u.img,u.x,u.y);
+  if(level<=3){ctx.globalAlpha=.82;for(const u of under){if(u.x-cx>W||u.x+u.img.width-cx<0)continue;ctx.drawImage(u.img,u.x,u.y);
     if(u.kind==='gott'){const up=(tick>>4)%2,ax=u.x+17,ay=u.y+9;ctx.fillStyle='#8fb38a';ctx.fillRect(ax,ay-6-up*3,2,7+up*3);ctx.fillRect(ax-1,ay-8-up*3,4,2);ctx.fillStyle='#6d8a68';ctx.fillRect(ax-1,ay-9-up*3,1,1);ctx.fillRect(ax+2,ay-9-up*3,1,1);
       if((tick>>5)%3===0){ctx.fillStyle='#c9c4b0';ctx.font='bold 6px '+FONT;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('ÚÚÚ…',u.x+2,u.y-1)}
       // red funeral ribbon with a star and the full name across the coffin
@@ -1685,9 +1736,11 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   if(arena===A2&&level===2&&zb.hp>0&&state!=='cut'){const x0=W/2-80,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,160,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('JAN ŽIŽKA',x0+4,y0+7);
     for(let i=0;i<6;i++){ctx.fillStyle=i<zb.hp?(i<3?'#e2574c':'#86ab9b'):'#4a4560';ctx.fillRect(x0+58+i*10,y0+3,7,7)}}
   if(state==='cut'){if(cutKind==='pre')drawPre();else if(cutKind==='intro')drawIntro();else if(cutKind==='toi')drawCut();else if(cutKind==='taunt')drawTaunt();else if(cutKind==='finale')drawFinale();else drawOtherCut()}
-  if(level===4&&state!=='cut'&&boss.st!=='defeat'){const x0=W/2-76,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,152,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('PANIČKA',x0+4,y0+7);
+  if(level===4&&state!=='cut'&&boss.st!=='defeat'){const x0=W/2-76,y0=34;
+    {const msg='Paničku sice neporazíš, ale neprodej svůj kožíšek lacino!';ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';const tw=Math.ceil(ctx.measureText(msg).width)+10;
+      ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(Math.round(W/2-tw/2),y0-12,tw,11);ctx.fillStyle='#ffe27a';ctx.fillText(msg,W/2,y0-6.5)}ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,152,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('PANIČKA',x0+4,y0+7);
     const sp=Math.min(1,((boss.spd||2.4)-2.4)/5.1);ctx.fillStyle='#4a4560';ctx.fillRect(x0+52,y0+3,96,7);ctx.fillStyle=sp>.7?'#e2574c':sp>.35?'#f0a040':'#ffe27a';ctx.fillRect(x0+52,y0+3,Math.max(4,96*sp),7);
-    ctx.font='bold 6px '+FONT;ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14111f';ctx.strokeText('NEZASTAVITELNÁ',x0+100,y0+7);ctx.fillStyle='#fff6d8';ctx.fillText('NEZASTAVITELNÁ',x0+100,y0+7)}
+    ctx.font='bold 6px '+FONT;ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14111f';{const lab=(boss.spd||0)>=7.5?((tick>>4)%2?'MAXIMUM! VYDRŽ!':'NEZASTAVITELNÁ'):'NEZASTAVITELNÁ';ctx.strokeText(lab,x0+100,y0+7);ctx.fillStyle=(boss.spd||0)>=7.5?'#ffe27a':'#fff6d8';ctx.fillText(lab,x0+100,y0+7)}}
 }
 
 /* ---------- HUD & screens ---------- */
@@ -1697,7 +1750,7 @@ function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textC
 const scr=$('screen');let screenReady=0;
 function show(html){scr.innerHTML=html;scr.hidden=false;screenReady=tick+30;const b=scr.querySelector('button');if(b)b.onclick=()=>primary()}
 function hide(){scr.hidden=true}
-function showTitle(){show(`<h1>Ketty Life Simulator</h1><p class="lvl">Level 1 · Park Vítkov</p>
+function showTitle(){show(`<h1>Power of the ňaf</h1><p class="lvl">Level 1 · Park Vítkov</p>
   <ul><li><b class="sys">← →</b> běh &nbsp; <b>MEZERNÍK</b> skok</li><li>Sbírej buřtíky, kostičky a piškoty</li><li>Kočkám skoč na hlavu, nebo na ně štěkni <b>X</b> zezadu</li><li>Doběhni k soše Jana Žižky… a pak zpátky domů</li></ul>
   <button type="button" id="go">HRÁT</button><small>mezerník nebo klik</small>`)}
 function showWin(){const bonus=lives*500;score+=bonus;hud();
@@ -1758,6 +1811,6 @@ if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches|
 newGame();showTitle();let last=performance.now(),acc=0;
 function loop(now){syncTouchUI();acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=1/60){step();acc-=1/60}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "DotGothic16"').catch(()=>{});
+if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "Jersey 10"').catch(()=>{});
 })();
 </script>
