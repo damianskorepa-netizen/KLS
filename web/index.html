@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Ketty Life Simulator – 8bitová hra s bišonem</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="8bitová plošinovka s bílou bišonkou Ketty. Vítkov, Žižka, kočky, panička s nůžkami. Nainstaluj si ji do mobilu.">
+<meta name="theme-color" content="#14111f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ketty Life">
+<meta property="og:title" content="Ketty Life Simulator">
+<meta property="og:description" content="8bitová plošinovka s bišonkou Ketty na Žižkově.">
+<meta property="og:image" content="keety.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14111f;--panel:#1f1a30;--line:#3a3354;--text:#fff6d8;--muted:#a9a3c4;--gold:#ffe27a;--pink:#e85d8a;--green:#6cc04f}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh}
+  .px{font-family:"Pixelify Sans","Courier New",monospace}
+  main{max-width:760px;margin:0 auto;padding:20px 18px 48px}
+  header{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+  header img{width:44px;height:44px;image-rendering:pixelated;border-radius:10px}
+  header span{font-size:15px;color:var(--muted)}
+  h1{font-size:clamp(34px,8vw,56px);line-height:1;margin:0 0 10px;color:var(--gold);text-shadow:3px 3px 0 #000}
+  .lead{font-size:18px;color:var(--text);margin:0 0 22px;max-width:36em}
+  .hero{position:relative;border:4px solid #000;outline:2px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 22px;background:#000}
+  .hero img{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .bubble{position:absolute;left:4%;top:5%;background:#fff;color:#14111f;padding:6px 10px;border:3px solid #14111f;border-radius:4px;font-size:clamp(12px,2.6vw,17px);max-width:62%}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+  .btn{appearance:none;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 24px;font-size:20px;border-radius:6px;box-shadow:0 5px 0 #000;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+  .btn.main{background:var(--gold);color:#14111f;flex:1 1 260px}
+  .btn.alt{background:var(--panel);color:var(--text);border:2px solid var(--line);flex:1 1 200px}
+  .note{color:var(--muted);font-size:14px;margin:6px 0 26px}
+  .how{display:none;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 26px}
+  .how.show{display:block}
+  .how h2{margin:0 0 8px;font-size:22px;color:var(--gold)}
+  .how ol{margin:0;padding-left:22px}
+  .how li{margin:6px 0}
+  .key{display:inline-block;background:#2a2538;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 26px}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card b{display:block;color:var(--gold);font-size:18px;margin-bottom:4px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+  .ok{color:var(--green)}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icon-192.png" alt=""><span class="px">8bitová hra · Žižkov</span></header>
+
+  <h1 class="px">Ketty Life Simulator</h1>
+  <p class="lead">Bílá bišonka Ketty utekla otevřenými dveřmi. Projdi s ní Vítkov, ukradni buřtík, porazte Jana Žižku, vyhni se nůžkám paničky a staň se královnou parku.</p>
+
+  <div class="hero">
+    <img src="keety.webp" alt="Pixelová Ketty na schodech v paneláku" width="1311" height="963">
+    <div class="bubble px">Ha! Nechali otevřené dveře… Čas na dobrodružství!</div>
+  </div>
+
+  <div class="cta">
+    <button class="btn main px" id="install" type="button">📲 Nainstalovat do mobilu</button>
+    <a class="btn alt px" href="hra/">▶ Hrát hned v prohlížeči</a>
+  </div>
+  <p class="note" id="status">Zdarma, bez obchodu s aplikacemi. Hra se sama aktualizuje, kdykoli vyjde nová verze.</p>
+
+  <section class="how" id="how-ios">
+    <h2 class="px">Instalace na iPhone</h2>
+    <ol>
+      <li>Otevři tuhle stránku v <b>Safari</b>.</li>
+      <li>Klepni na <span class="key">Sdílet</span> (čtvereček se šipkou nahoru).</li>
+      <li>Vyber <span class="key">Přidat na plochu</span> a potvrď <span class="key">Přidat</span>.</li>
+      <li>Spusť hru ikonou s bišonkou a otoč telefon naležato.</li>
+    </ol>
+  </section>
+  <section class="how" id="how-android">
+    <h2 class="px">Instalace na Android</h2>
+    <ol>
+      <li>Otevři tuhle stránku v <b>Chromu</b>.</li>
+      <li>Klepni na menu <span class="key">⋮</span> vpravo nahoře.</li>
+      <li>Vyber <span class="key">Instalovat aplikaci</span> nebo <span class="key">Přidat na plochu</span>.</li>
+      <li>Spusť hru ikonou s bišonkou. Poběží přes celý displej naležato.</li>
+    </ol>
+  </section>
+
+  <div class="grid">
+    <div class="card"><b class="px">6 levelů</b><p>Vítkov, bitva se Žižkou, noční návrat, panička, útěk ze stříhání a park.</p></div>
+    <div class="card"><b class="px">Štěkání</b><p>Ego jsou životy. Štěk plaší kočky a Žižkovi zamotá hlavu.</p></div>
+    <div class="card"><b class="px">Přes celý displej</b><p>Nainstalovaná hra běží jako aplikace bez lišty prohlížeče a jde i offline.</p></div>
+  </div>
+
+  <footer>Ovládání: šipky + mezerník + X na klávesnici, na mobilu dotyková tlačítka. <span id="ver"></span></footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  // opened from the home-screen icon: go straight to the game
+  if (standalone) { location.replace('hra/'); return; }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+  addEventListener('appinstalled', () => { $('status').innerHTML = '<span class="ok">Hotovo! Ketty je na ploše. Spusť ji ikonou s bišonkou.</span>'; });
+
+  $('install').addEventListener('click', async () => {
+    if (deferred) {
+      deferred.prompt();
+      const r = await deferred.userChoice.catch(() => null);
+      deferred = null;
+      if (r && r.outcome === 'accepted') return;
+    }
+    const box = isIOS ? $('how-ios') : $('how-android');
+    box.classList.add('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => {
+    if (v && v.date) $('ver').textContent = 'Poslední aktualizace: ' + v.date + '.';
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

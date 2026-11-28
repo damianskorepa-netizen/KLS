@@ -1,0 +1,6 @@
+# old app folder, replaced by web/
+app/
+# generated single-file copy (made by build.ps1)
+fluffynator.html
+# Netlify site id (made by nasadit-web.ps1)
+netlify-site.txt
