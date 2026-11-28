@@ -1036,7 +1036,11 @@ function newDog6(x,y,col,spd,leash){return{x,y,vx:0,vy:0,col,spd,ang:0,tx:x,ty:y
 function initPark(){PK={me:{x:240,y:190,vx:0,vy:0,ang:0,anim:0},ego:10,mult:1,streak:0,outT:0,pop:[],done:0,
   free:[newDog6(260,120,'#8a5a3a',.9),newDog6(380,220,'#2a2630',.9),newDog6(200,230,'#d8c08a',.7),newDog6(340,60,'#c9c2b4',.7)],
   owners:[{x:120,y:60,wp:0,dir:1,col:'#3d6fb8',dog:newDog6(130,70,'#1e1a1a',1,true)},{x:420,y:250,wp:60,dir:-1,col:'#c8362e',dog:newDog6(410,250,'#9a9692',1,true)}],
-  passT:240,pathPts:(()=>{const p=[];for(let k=0;k<=60;k++){const t=k/60;p.push([70+(440-70)*t,36+Math.sin(t*Math.PI*.9)*40+(250-36)*t*t])}return p})(),cx:0,cy:0}}
+  passT:240,poo:[],pathPts:(()=>{const p=[];for(let k=0;k<=60;k++){const t=k/60;p.push([70+(440-70)*t,36+Math.sin(t*Math.PI*.9)*40+(250-36)*t*t])}return p})(),cx:0,cy:0};
+  // owners only walk the middle part of the path, away from the park edges
+  const ok=PK.pathPts.map(p=>inParkM(p[0],p[1],40));PK.wpMin=ok.indexOf(true);PK.wpMax=ok.lastIndexOf(true);
+  PK.owners.forEach((o,i)=>{o.wp=i?PK.wpMax:PK.wpMin;[o.x,o.y]=PK.pathPts[o.wp];o.dog.x=o.x+8;o.dog.y=o.y+6});
+  PK.free.forEach(d=>{d.poopCD=300+Math.random()*700|0;d.squat=0})}
 const keys6={l:0,r:0,u:0,d:0};
 // turning: the sideways part of the push is doubled, so a dog turns in about half the distance; speeding up and braking stay the same
 const TURN6=2;
@@ -1061,7 +1065,9 @@ function collide6(d){
   let nx=d.x+d.vx,ny=d.y+d.vy;if(!inPark(nx,d.y)){d.vx*=-.3;nx=d.x}if(!inPark(nx,ny)){d.vy*=-.3;ny=d.y}d.x=nx;d.y=ny;
   for(const[tx,ty,rr]of TREES6){const R=rr*.55,dx=d.x-tx,dy=d.y-ty,dd=Math.hypot(dx,dy);if(dd<R&&dd>0){d.x=tx+dx/dd*R;d.y=ty+dy/dd*R;const vn=d.vx*dx/dd+d.vy*dy/dd;if(vn<0){d.vx-=vn*dx/dd*1.4;d.vy-=vn*dy/dd*1.4}}}}
 function egoAdd(v,x,y,col){PK.ego=Math.max(0,Math.min(100,PK.ego+v));if(x!==undefined)PK.pop.push({x,y,t:(v>0?'+':'')+Math.round(v)+(v>0&&PK.mult>1?' ×'+PK.mult:''),life:60,col:col||(v>0?'#ffe27a':'#ff8f8f')})}
-function parkSpot(){for(let n=0;n<30;n++){const x=70+Math.random()*370,y=24+Math.random()*270;if(inPark(x,y)&&!TREES6.some(([tx,ty,rr])=>Math.hypot(x-tx,y-ty)<rr*.7))return[x,y]}return[240,150]}
+// a spot with room all round, so there is always space to run a circle around the dog standing there
+function inParkM(x,y,m){return inPark(x-m,y)&&inPark(x+m,y)&&inPark(x,y-m)&&inPark(x,y+m)}
+function parkSpot(m=50){for(let n=0;n<40;n++){const x=70+Math.random()*370,y=24+Math.random()*270;if(inParkM(x,y,m)&&!TREES6.some(([tx,ty,rr])=>Math.hypot(x-tx,y-ty)<rr*.7))return[x,y]}return[240,150]}
 const PASS_COLS=[['#5a8a3a','#c8a060'],['#d07a2a','#3a3030'],['#7a4a9a','#e8e0d0'],['#2a6a7a','#8a5a3a'],['#c84a8a','#f0f0f0']];
 function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
   if(k.done){k.done++;if(k.done>150){state='win';showWin()}return}
@@ -1071,17 +1077,29 @@ function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
   if(!k.dust)k.dust=[];if(me.slide>.9&&!(tick%2))k.dust.push({x:me.x+(Math.random()*4-2),y:me.y+(Math.random()*4-2),l:28});
   for(let i=k.dust.length-1;i>=0;i--)if(--k.dust[i].l<=0)k.dust.splice(i,1);
   // free dogs wander with the same physics, a bit slower
-  for(const d of k.free){d.t--;if(d.t<=0||Math.hypot(d.tx-d.x,d.ty-d.y)<10){[d.tx,d.ty]=parkSpot();d.t=90+Math.random()*120|0}
+  for(const d of k.free){
+    // now and then a dog stops and leaves a little pile: a mine that costs joy when you run into it
+    if(d.squat>0){d.vx*=.8;d.vy*=.8;moveDog6(d,0,0,1,0);if(--d.squat===0){const bx=d.x-Math.cos(d.ang)*7,by=d.y-Math.sin(d.ang)*7;if(k.poo.length>=6)k.poo.shift();k.poo.push({x:bx,y:by,t:0});tone(180,90,.12,'triangle',.05)}continue}
+    if(--d.poopCD<=0){d.poopCD=600+Math.random()*700|0;d.squat=70;continue}
+    d.t--;if(d.t<=0||Math.hypot(d.tx-d.x,d.ty-d.y)<10){[d.tx,d.ty]=parkSpot();d.t=90+Math.random()*120|0}
+    // drifted close to the edge (pushed by us): head back towards the middle
+    if(!inParkM(d.x,d.y,30)&&!inParkM(d.tx,d.ty,50))[d.tx,d.ty]=parkSpot();
     moveDog6(d,d.tx-d.x,d.ty-d.y,MAX*d.spd*.75,.12)}
+  for(let i=k.poo.length-1;i>=0;i--){const p=k.poo[i];p.t++;if(p.t>1800){k.poo.splice(i,1);continue}
+    if(Math.hypot(me.x-p.x,me.y-p.y)<6){k.poo.splice(i,1);egoAdd(-8,me.x,me.y+12,'#c08a4a');k.pop.push({x:me.x,y:me.y-12,t:'FUJ!',life:45,col:'#c08a4a'});k.mult=1;k.streak=0;sfx.hurt();shake=5;
+      for(let j=0;j<8;j++)k.dust.push({x:p.x+(Math.random()*8-4),y:p.y+(Math.random()*8-4),l:28,poo:1})}}
   // orbiting: track the angle swept around the nearest free dog
   // free dogs are solid: bumping into one bounces us off (no penalty)
   for(const d of k.free){const dx=me.x-d.x,dy=me.y-d.y,dd=Math.hypot(dx,dy),MIN=9;if(dd<MIN&&dd>0){const nx=dx/dd,ny=dy/dd;me.x=d.x+nx*MIN;me.y=d.y+ny*MIN;const vn=me.vx*nx+me.vy*ny;if(vn<0){me.vx-=vn*nx*1.6;me.vy-=vn*ny*1.6;d.vx+=vn*nx*.5;d.vy+=vn*ny*.5;if(vn<-1.2&&!(tick%4))tone(300,200,.05,'square',.05)}}}
   // orbiting works around free dogs and leashed dogs alike
   const orb=k.free.concat(k.owners.map(o=>o.dog));
   let near=null,nd=1e9;for(const d of orb){const dd=Math.hypot(me.x-d.x,me.y-d.y);if(dd<nd){nd=dd;near=d}}
-  const R=58,moving=Math.hypot(me.vx,me.vy)>1;
+  // bigger reach than before, so orbiting is a bit easier
+  const R=78,moving=Math.hypot(me.vx,me.vy)>1;
   for(const d of orb){const dd=Math.hypot(me.x-d.x,me.y-d.y);
-    if(d===near&&dd<R&&dd>8){const a=Math.atan2(me.y-d.y,me.x-d.x);if(d.lastA!==null){let da=a-d.lastA;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;d.acc+=da;if(moving)k.ego=Math.min(100,k.ego+.012*k.mult)}d.lastA=a;
+    if(d===near&&dd<R&&dd>8){const rx=me.x-d.x,ry=me.y-d.y,a=Math.atan2(ry,rx);
+      // count only the angle that OUR running sweeps around the dog: when the circled dog turns or walks, the circle doesn't jump
+      if(d.lastA!==null){d.acc+=(rx*me.vy-ry*me.vx)/(dd*dd);if(moving)k.ego=Math.min(100,k.ego+.012*k.mult)}d.lastA=a;
       if(Math.abs(d.acc)>=Math.PI*2){d.acc-=Math.sign(d.acc)*Math.PI*2;const bonus=4*k.mult;egoAdd(bonus,me.x,me.y+12);score+=100*k.mult;k.streak++;k.mult=Math.min(5,k.mult+1);tone(660+k.mult*110,0,.12,'square',.06);tone(990+k.mult*110,0,.16,'square',.05,.08);k.outT=0}}
     else{d.lastA=null;if(dd>=R)d.acc*=.95}}
   if(!near||nd>=R){k.outT++;if(k.outT>180&&k.mult>1){k.mult=1;k.streak=0;k.pop.push({x:me.x,y:me.y+12,t:'násobič ztracen',life:50,col:'#9a96b8'})}}else k.outT=0;
@@ -1092,8 +1110,8 @@ function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
     if(o.pass){o.x+=o.sp;o.y+=Math.sin(o.x*.03)*.15;o.ang=0;if(o.x>478){k.owners.splice(i,1);continue}}
     else{if(!o.roam&&Math.random()<.003)o.roam=parkSpot();
       const target=o.roam||k.pathPts[o.wp];const dx=target[0]-o.x,dy=target[1]-o.y,dd=Math.hypot(dx,dy);
-      if(dd<2){if(o.roam){o.roam=Math.random()<.4?parkSpot():null;if(!o.roam){let b=0,bd=1e9;k.pathPts.forEach((p,j)=>{const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q<bd){bd=q;b=j}});o.wp=b}}
-        else{o.wp+=o.dir;if(o.wp>=k.pathPts.length||o.wp<0){o.dir*=-1;o.wp+=o.dir*2}}}
+      if(dd<2){if(o.roam){o.roam=Math.random()<.4?parkSpot():null;if(!o.roam){let b=0,bd=1e9;k.pathPts.forEach((p,j)=>{const q=Math.hypot(p[0]-o.x,p[1]-o.y);if(q<bd){bd=q;b=j}});o.wp=Math.max(k.wpMin,Math.min(k.wpMax,b))}}
+        else{o.wp+=o.dir;if(o.wp>k.wpMax||o.wp<k.wpMin){o.dir*=-1;o.wp+=o.dir*2}}}
       else{o.x+=dx/dd*.45;o.y+=dy/dd*.45;o.ang=Math.atan2(dy,dx)}}
     const d=o.dog,toMe=Math.hypot(me.x-d.x,me.y-d.y);const angry=toMe<90;
     moveDog6(d,(angry?me.x:o.x+8)-d.x,(angry?me.y:o.y+6)-d.y,angry?2.1:1.2,angry?.22:.12);
@@ -1114,8 +1132,12 @@ function drawPark(){const k=PK;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(!k)
   for(const d of k.free.concat(k.owners.map(o=>o.dog)))if(Math.abs(d.acc)>.2){ctx.strokeStyle='rgba(255,226,122,.9)';ctx.lineWidth=2;ctx.beginPath();const a0=d.lastA===null?0:d.lastA-d.acc;ctx.arc(d.x,d.y,20,Math.min(a0,a0+d.acc),Math.max(a0,a0+d.acc));ctx.stroke()}
   for(const o of k.owners){const d=o.dog;ctx.strokeStyle='#6b4a32';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(d.x,d.y);ctx.stroke();drawDog6(d,d.col,false,1.15);
     ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y));ctx.rotate((o.ang||0)+Math.PI/2);ctx.scale(1.5,1.5);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-6,-3,13,9);ctx.fillStyle=o.col;ctx.fillRect(-6,-3,12,6);ctx.fillStyle='#e8b896';ctx.fillRect(-7,-2,1,3);ctx.fillRect(6,-2,1,3);ctx.fillStyle='#4a2a1e';ctx.fillRect(-3,-5,6,5);ctx.fillStyle='#e8b896';ctx.fillRect(-2,-6,4,2);ctx.restore()}
-  for(const d of k.free)drawDog6(d,d.col,false);
-  if(k.dust)for(const p of k.dust){ctx.fillStyle='rgba(214,200,170,'+(p.l/28*.7)+')';const s=p.l>14?2:1;ctx.fillRect(Math.round(p.x),Math.round(p.y),s,s)}
+  // little piles left by the dogs (mines); they fade out after half a minute
+  for(const p of k.poo){const x=Math.round(p.x),y=Math.round(p.y);ctx.globalAlpha=p.t>1650?(1800-p.t)/150:1;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-3,y+1,7,2);ctx.fillStyle='#6b4423';ctx.fillRect(x-3,y-1,7,2);ctx.fillRect(x-2,y-3,5,2);ctx.fillStyle='#8a5a30';ctx.fillRect(x-1,y-5,3,2);ctx.fillRect(x-2,y-3,1,1);
+    if((tick>>2)%6<3){ctx.fillStyle='#14111f';ctx.fillRect(x+3+((tick>>1)%3),y-7-((tick>>2)%2),1,1)}ctx.globalAlpha=1}
+  for(const d of k.free){drawDog6(d,d.col,false);if(d.squat>0&&(d.squat>>3)%2){ctx.font='bold 7px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#14111f';ctx.fillText('…',d.x+1,d.y-13);ctx.fillStyle='#fff6d8';ctx.fillText('…',d.x,d.y-14)}}
+  if(k.dust)for(const p of k.dust){ctx.fillStyle=p.poo?'rgba(138,90,48,'+(p.l/28)+')':'rgba(214,200,170,'+(p.l/28*.7)+')';const s=p.l>14?2:1;ctx.fillRect(Math.round(p.x),Math.round(p.y),s,s)}
   drawDog6(k.me,'#ffffff',true,.55);
   TREES6.forEach(([x,y,rr],i)=>{const cv2=CANOPY[i];ctx.globalAlpha=Math.hypot(k.me.x-x,k.me.y-y)<rr+6?.55:1;ctx.drawImage(cv2,x-rr-4,y-rr-4);ctx.globalAlpha=1});
   // running score under our dog
@@ -1123,16 +1145,17 @@ function drawPark(){const k=PK;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(!k)
   ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';for(const p of k.pop){ctx.fillStyle='#14111f';ctx.fillText(p.t,p.x+1,p.y+1);ctx.fillStyle=p.col;ctx.fillText(p.t,p.x,p.y)}
   ctx.restore();
   // egometer
-  const bx=W/2-80,by=6;ctx.fillStyle='rgba(20,17,31,.8)';ctx.fillRect(bx-46,by-2,212,16);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('EGOMETR',bx-42,by+6);
+  const bx=W/2-80,by=6;ctx.fillStyle='rgba(20,17,31,.8)';ctx.fillRect(bx-46,by-2,212,16);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('RADOST',bx-42,by+6);
   ctx.fillStyle='#2a2538';ctx.fillRect(bx,by+1,160,10);const fw=Math.round(160*k.ego/100);for(let x=0;x<fw;x+=2){ctx.fillStyle=x<64?'#6cc04f':x<120?'#e8b52e':'#ff8f4a';ctx.fillRect(bx+x,by+1,2,10)}
   ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(Math.floor(k.ego)+'%',bx+158,by+6);
   if(k.done){ctx.fillStyle='rgba(0,0,0,'+Math.min(.6,k.done/80)+')';ctx.fillRect(0,0,W,H)}}
-function showParkHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Park za barákem</h2><p class="lvl">Level 6 · naplň egometr</p>
+function showParkHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Park za barákem</h2><p class="lvl">Level 6 · naplň radost</p>
   <ul style="text-align:left;max-width:34em"><li>Ovládáš psa <b>šipkami</b>. Má setrvačnost: rozjíždí se, brzdí a v rychlosti ho to v zatáčce nese.</li>
-  <li><b>Obíhej psy</b>, volné i ty na vodítku. Do volných psů narazíš a odrazíš se. Zlatý oblouk ukazuje, kolik oběhu máš. Celý oběh = bonus ega.</li>
+  <li><b>Obíhej psy</b>, volné i ty na vodítku. Do volných psů narazíš a odrazíš se. Zlatý oblouk ukazuje, kolik oběhu máš. Celý oběh = bonus radosti.</li>
   <li>Oběhy po sobě zvedají <b>násobič ×2, ×3…</b> Když se od psů vzdálíš, násobič zmizí.</li>
-  <li>Psi na <b>vodítku</b> se po tobě vrhají. Náraz = méně ega.</li>
-  <li>Jsi nejrychlejší pes v parku. Naplň egometr na 100 %!</li></ul>
+  <li>Psi na <b>vodítku</b> se po tobě vrhají. Náraz = méně radosti.</li>
+  <li>Pozor na <b>bobky</b>, které psi občas nechají v trávě. Šlápnutí = méně radosti.</li>
+  <li>Jsi nejrychlejší pes v parku. Naplň radost na 100 %!</li></ul>
   <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}/* ---------- boss wins a round: short gloating cutscene, then the fight restarts from scratch ---------- */
 let tauntOver=false,tauntLine='';const TAUNT_END=260;
 function inBossFight(){return(level===2&&zb.hp>0&&zb.st!=='defeat'&&zb.st!=='none')||(level===4&&boss.hp>0&&boss.st!=='defeat'&&boss.st!=='wait')||(level===1&&arena===A1&&mini.hp>0&&mini.st!=='leave')}
@@ -1164,7 +1187,7 @@ function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w|
   caption(lb,t>20?(tauntOver?'KONEC HRY':'BOSS VYHRÁL TOHLE KOLO'):'',tauntOver?'#ff8f8f':'#e8b52e')}
 
 /* ---------- level transitions and the other cutscenes ---------- */
-const CARDS={6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a nafoukni si ego!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
+const CARDS={6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
 const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK'];
 let sumTreats=0,sumTotal=0,levelStartScore=0;
 function goLevel(n){if(n!==level){sumTreats+=treats;sumTotal+=totalTreats}treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
@@ -1432,7 +1455,7 @@ function bark(){if(barkCD>0||state!=='play')return;barkCD=26;
     const facesDog=ct.vx<0?dx>0:dx<0;
     if(facesDog&&tier<2){if(!ct.bristle){ct.bristle=99999;popup(ct.x,ct.y-10,'SSS!','#ff8fa0');tone(3200,1800,.25,'sawtooth',.03)}}
     else{ct.bristle=0;ct.scared=true;ct.flee=1;ct.vx=Math.sign(dx)*2.6;if(ct.onGround)ct.vy=-3;
-      if(lives<EGO_MAX){lives++;popup(ct.x,ct.y-10,'+1 EGO','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-28,'EGO MAX!','#ffb84a');sfx.check()}}
+      if(lives<EGO_MAX){lives++;popup(ct.x,ct.y-10,'+1 RADOST','#9fe0b0');tone(1200,1900,.08,'square',.04,.05);if(lives===EGO_MAX){popup(dog.x-14,dog.y-28,'RADOST MAX!','#ffb84a');sfx.check()}}
       else popup(ct.x,ct.y-10,'BĚŽ!','#9fe0b0')}}
   hud()}function updateCats(){
   for(const ct of cats){
@@ -1674,7 +1697,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
 /* ---------- HUD & screens ---------- */
 const $=id=>document.getElementById(id);
 $('iconBurt').src=ITEM.o.toDataURL();$('iconDog').src=DOG.stand[0].toDataURL();
-function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textContent=String(score).padStart(6,'0');$('hLives').textContent='EGO '+Math.max(0,lives)+'/'+EGO_MAX;$('hBark').innerHTML=[0,1,2].map(i=>'<i class="pip'+(i<barkCharges?' on':'')+'"></i>').join('');$('hLvl').textContent='1-'+level;$('hLvlName').textContent=LVNAME[level]}
+function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textContent=String(score).padStart(6,'0');$('hLives').textContent='RADOST '+Math.max(0,lives)+'/'+EGO_MAX;$('hBark').innerHTML=[0,1,2].map(i=>'<i class="pip'+(i<barkCharges?' on':'')+'"></i>').join('');$('hLvl').textContent='1-'+level;$('hLvlName').textContent=LVNAME[level]}
 const scr=$('screen');let screenReady=0;
 function show(html){scr.innerHTML=html;scr.hidden=false;screenReady=tick+30;const b=scr.querySelector('button');if(b)b.onclick=()=>primary()}
 function hide(){scr.hidden=true}
@@ -1682,7 +1705,7 @@ function showTitle(){show(`<h1>Ketty Life Simulator</h1><p class="lvl">Level 1 �
   <ul><li><b class="sys">← →</b> běh &nbsp; <b>MEZERNÍK</b> skok</li><li>Sbírej buřtíky, kostičky a piškoty</li><li>Kočkám skoč na hlavu, nebo na ně štěkni <b>X</b> zezadu</li><li>Doběhni k soše Jana Žižky… a pak zpátky domů</li></ul>
   <button type="button" id="go">HRÁT</button><small>mezerník nebo klik</small>`)}
 function showWin(){const bonus=lives*500;score+=bonus;hud();
-  show(`<h2>Ketty – královna parku!</h2><p class="lvl">Konec hry · utekl paničce a nafoukl si ego</p><table>
+  show(`<h2>Ketty – královna parku!</h2><p class="lvl">Konec hry · utekla paničce a naplnila si radost</p><table>
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
@@ -1745,7 +1768,7 @@ if(document.fonts&&document.fonts.load)document.fonts.load('bold 8px "DotGothic1
 
 <div id="upd" hidden style="position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#ffe27a;color:#14111f;font:bold 15px system-ui,sans-serif;padding:10px 16px;border-radius:6px;box-shadow:0 4px 0 #000;cursor:pointer">Je nová verze hry – klepni pro načtení</div>
 <script>
-window.KEETY_BUILD='20261128210425';
+window.KEETY_BUILD='20261128210711';
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});
   // GitHub Pages lets browsers keep pages for 10 minutes, so load the new build under a fresh address
