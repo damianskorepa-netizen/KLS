@@ -889,7 +889,7 @@ const parts=[],pops=[],bumps=[];
 const keys={left:0,right:0,jump:0,jumpPressed:0};
 
 function placeDog(tx){dog.autoTo=null;dog.x=tx*T;dog.y=topOf(tx)*T-dog.h;dog.vx=dog.vy=0;dog.face=1;dog.onGround=true}
-function newGame(){buildLevel(1);catsDone=0;sumCats=0;sumCatsTot=0;gameT=0;groomResult=null;parkResult=null;ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
+function newGame(){buildLevel(1);catsDone=0;sumCats=0;sumCatsTot=0;gameT=0;groomResult=null;parkResult=null;lidlResult=null;ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
 
 /* ---------- physics ---------- */
 function solidAt(tx,ty){if(tx<0||tx>=MW)return true;if(ty<0||ty>=MH)return false;return solidCh(map[ty][tx])}
@@ -1263,7 +1263,7 @@ function moveMe6(d,ix,iy,maxS){const len=Math.hypot(ix,iy);if(d.head===undefined
   d.vx=hx*vf-hy*vl;d.vy=hy*vf+hx*vl;d.slide=Math.abs(vl);
   const sp=Math.hypot(d.vx,d.vy);if(sp>maxS){d.vx*=maxS/sp;d.vy*=maxS/sp}
   collide6(d);d.ang=d.head;d.anim+=Math.hypot(d.vx,d.vy)*.15}
-function collide6(d){
+function collide6(d){if(level===7){collideL(d);return}
   let nx=d.x+d.vx,ny=d.y+d.vy;if(!inPark(nx,d.y)){d.vx*=-.3;nx=d.x}if(!inPark(nx,ny)){d.vy*=-.3;ny=d.y}d.x=nx;d.y=ny;
   for(const[tx,ty,rr]of TREES6){const R=rr*.55,dx=d.x-tx,dy=d.y-ty,dd=Math.hypot(dx,dy);if(dd<R&&dd>0){d.x=tx+dx/dd*R;d.y=ty+dy/dd*R;const vn=d.vx*dx/dd+d.vy*dy/dd;if(vn<0){d.vx-=vn*dx/dd*1.4;d.vy-=vn*dy/dd*1.4}}}}
 function egoAdd(v,x,y,col){if(v>0)v*=.5; // the radost bar in the park takes twice as many points to fill
@@ -1274,7 +1274,8 @@ function inParkM(x,y,m){return inPark(x-m,y)&&inPark(x+m,y)&&inPark(x,y-m)&&inPa
 function parkSpot(m=50){for(let n=0;n<40;n++){const x=70+Math.random()*850,y=24+Math.random()*270;if(inParkM(x,y,m)&&!TREES6.some(([tx,ty,rr])=>Math.hypot(x-tx,y-ty)<rr*.7))return[x,y]}return[240,150]}
 const PASS_COLS=[['#5a8a3a','#c8a060'],['#d07a2a','#3a3030'],['#7a4a9a','#e8e0d0'],['#2a6a7a','#8a5a3a'],['#c84a8a','#f0f0f0']];
 function updatePark(){const k=PK,me=k.me,MAX=2.5;if(!k)return;
-  if(k.done){k.done++;if(k.done>150){state='win';showWin()}return}
+  // the park is done: on to the next level (Lidl)
+  if(k.done){k.done++;if(k.done>150)goLevel(7);return}
   // time limit: 5 stars up to 30 s, then one star less every 10 s; at 0 stars the try is over
   k.time++;if(parkStars(k.time)<=0){k.timeUp=true;state='over';shake=10;sfx.hurt();keys6.l=keys6.r=keys6.u=keys6.d=0;showOver();return}
   // our dog is half the size and 50 % faster than before
@@ -1366,6 +1367,112 @@ function drawPark(){const k=PK;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(!k)
     for(let i=0;i<5;i++){const blink=i===st-1&&next<3&&!k.done&&(tick>>3)%2;pixStar(bx+40+i*11,ty+1,i<st&&!blink)}
     ctx.fillStyle='#a49fc0';ctx.textAlign='right';ctx.fillText(st>0&&!k.done?'hvězda dolů za '+Math.ceil(next)+' s':'',bx+164,ty)}
   if(k.done){ctx.fillStyle='rgba(0,0,0,'+Math.min(.6,k.done/80)+')';ctx.fillRect(0,0,W,H)}}
+/* ---------- level 7: LIDL — run between the shelves, grab the buřty, get out ---------- */
+const LW=640,LH=400,L_EXIT={x0:20,x1:70,y0:366};
+// solid things: outer walls, shelf rows (two halves each, gaps to run through), checkout counters
+const L_SOLID=[[0,0,LW,34],[0,0,16,LH],[LW-16,0,16,LH],[70,LH-14,LW-70,14],
+  [80,58,210,16],[330,58,250,16],[80,118,210,16],[330,118,250,16],[80,178,210,16],[330,178,250,16],[80,238,210,16],[330,238,250,16],
+  [190,296,26,42],[290,296,26,42],[390,296,26,42],[490,296,26,42]];
+const L_BURT=[[46,47],[200,47],[520,47],[150,96],[440,96],[260,156],[600,156],[120,216],[470,216],[600,276]];
+const L_AISLES=[46,96,156,216,276];
+function lidlStars(f){const s=f/60;return s<=40?5:Math.max(0,5-Math.ceil((s-40)/10))}
+let LK=null,lidlResult=null;
+const LIDLBG=(()=>{const c=mk(LW,LH),g=c.getContext('2d'),r=rng(77);
+  // floor tiles
+  for(let y=0;y<LH;y+=16)for(let x=0;x<LW;x+=16)P(g,x,y,16,16,((x+y)>>4)%2?'#d9d6cc':'#cfccc2');
+  for(let i=0;i<900;i++)P(g,r()*LW|0,r()*LH|0,1,1,'#c2beb2');
+  // back wall with fridges
+  P(g,0,0,LW,34,'#2f5fa8');for(let x=24;x<LW-24;x+=40){P(g,x,4,36,26,'#cfe6f2');P(g,x+1,5,34,24,'#9fc8de');P(g,x+17,5,2,24,'#7aa6be');for(let k=0;k<6;k++)P(g,x+3+(r()*28|0),8+(r()*16|0),3,4,['#e2574c','#f0f0f0','#e8b52e','#5aa05a'][r()*4|0])}
+  P(g,0,30,LW,4,'#f0c020');
+  // side walls
+  P(g,0,0,16,LH,'#2f5fa8');P(g,LW-16,0,16,LH,'#2f5fa8');P(g,14,34,2,LH,'#f0c020');P(g,LW-16,34,2,LH,'#f0c020');
+  // front wall with the exit door (sliding glass) at bottom left
+  P(g,70,LH-14,LW-70,14,'#2f5fa8');P(g,70,LH-14,LW-70,2,'#f0c020');P(g,16,LH-6,54,6,'#8a8680');P(g,20,LH-4,22,4,'#a8d0e0');P(g,46,LH-4,22,4,'#a8d0e0');
+  // shelves full of goods
+  for(const[x,y,w,h]of L_SOLID.slice(4,12)){P(g,x,y,w,h,'#7a5a3a');P(g,x,y,w,1,'#9a7a54');P(g,x,y+h-1,w,1,'#4a3622');P(g,x,y+7,w,2,'#5a4028');
+    for(let px=x+2;px<x+w-3;px+=4){for(const yy of[y+2,y+10]){if(r()<.9)P(g,px,yy,3,4,['#e2574c','#f0f0f0','#e8b52e','#5aa05a','#3d6fb8','#c84a8a','#f08a3a'][r()*7|0])}}}
+  // checkout counters with a belt
+  for(const[x,y,w,h]of L_SOLID.slice(12)){P(g,x,y,w,h,'#5a5a66');P(g,x+3,y+2,w-6,h-10,'#2a2a30');for(let yy=y+3;yy<y+h-10;yy+=4)P(g,x+3,yy,w-6,1,'#3c3c44');P(g,x,y+h-8,w,8,'#8a8a96');P(g,x+w-9,y+h-7,7,5,'#2a2e3a');P(g,x+w-8,y+h-6,5,2,'#5af08a')}
+  return c})();
+function lidlSolid(x,y,rad=4){if(y+rad>LH-2||y-rad<0||x-rad<0||x+rad>LW)return true;for(const[a,b,w,h]of L_SOLID)if(x+rad>a&&x-rad<a+w&&y+rad>b&&y-rad<b+h)return true;return false}
+function collideL(d){let nx=d.x+d.vx,ny=d.y+d.vy;if(lidlSolid(nx,d.y)){d.vx*=-.3;nx=d.x}if(lidlSolid(nx,ny)){d.vy*=-.3;ny=d.y}d.x=nx;d.y=ny}
+function lidlFloor(){for(let n=0;n<60;n++){const y=L_AISLES[Math.random()*L_AISLES.length|0]+(Math.random()*16-8),x=24+Math.random()*(LW-48);if(!lidlSolid(x,y,8))return[x,y]}return[40,96]}
+function initLidl(){LK={time:0,me:{x:44,y:360,vx:0,vy:0,ang:-Math.PI/2,anim:0,head:-Math.PI/2},got:0,inv:0,stun:0,done:0,pop:[],shots:[],bonus:[],cx:0,cy:0,
+  burt:L_BURT.map(([x,y])=>({x,y,on:true})),
+  guard:{x:600,y:96,vx:0,vy:0,ang:Math.PI,anim:0,wp:0,chase:0,cd:0},
+  carts:[{x:120,y:96,dir:1,sp:1.5},{x:500,y:156,dir:-1,sp:1.7},{x:300,y:216,dir:1,sp:1.4},{x:420,y:46,dir:-1,sp:1.2}],
+  cashiers:[[232,318],[332,318],[432,318],[532,318]].map(([x,y])=>({x,y,cd:60+Math.random()*90|0})),
+  cust:Array.from({length:6},(_,i)=>{const[x,y]=lidlFloor();return{x,y,tx:x,ty:y,ang:0,col:['#3d6fb8','#c8362e','#3a8a5a','#d0a020','#7a4a9a','#2a6a7a'][i],t:0,drop:400+Math.random()*700|0}})}}
+const L_GUARD_WP=[[40,96],[600,96],[600,276],[40,276]];
+function lidlLose(n,why){const k=LK;let lost=0;for(const b of k.burt.slice().reverse()){if(lost>=n||k.got<=0)break;if(!b.on){b.on=true;k.got--;lost++}}
+  k.pop.push({x:k.me.x,y:k.me.y-14,t:why+(lost?' −'+lost:''),life:60,col:'#ff8f8f'});sfx.hurt();shake=6;k.inv=70}
+function updateLidl(){const k=LK,me=k.me;if(!k)return;
+  if(k.done){k.done++;if(k.done>140){state='win';showWin()}return}
+  k.time++;if(lidlStars(k.time)<=0){k.timeUp=true;state='over';shake=10;sfx.hurt();keys6.l=keys6.r=keys6.u=keys6.d=0;showOver();return}
+  if(k.inv>0)k.inv--;
+  const slow=k.stun>0?.45:1;if(k.stun>0)k.stun--;
+  moveMe6(me,(keys6.r-keys6.l)+joyV.x,(keys6.d-keys6.u)+joyV.y,2.5*1.5*slow);
+  // buřty
+  for(const b of k.burt)if(b.on&&Math.hypot(me.x-b.x,me.y-b.y)<9){b.on=false;k.got++;score+=100;tone(880,1320,.08,'square',.05);k.pop.push({x:b.x,y:b.y-10,t:'+100',life:45,col:'#ffe27a'});if(k.got===k.burt.length){k.pop.push({x:me.x,y:me.y-20,t:'VŠECHNY! K VÝCHODU!',life:120,col:'#9fe07a'});sfx.check()}}
+  // a dropped rohlík from a customer: bonus
+  for(let i=k.bonus.length-1;i>=0;i--){const b=k.bonus[i];if(--b.l<=0){k.bonus.splice(i,1);continue}if(Math.hypot(me.x-b.x,me.y-b.y)<9){k.bonus.splice(i,1);score+=150;tone(1200,1800,.08,'square',.05);k.pop.push({x:b.x,y:b.y-10,t:'ROHLÍK +150',life:50,col:'#ffe27a'})}}
+  // way out once all are collected
+  if(k.got===k.burt.length&&me.y>L_EXIT.y0-4&&me.x<L_EXIT.x1){k.done=1;k.stars=lidlStars(k.time);lidlResult={stars:k.stars,time:k.time};score+=k.stars*200;sfx.win();sfx.bark();k.pop.push({x:me.x+20,y:me.y-20,t:'VEN S KOŘISTÍ!',life:140,col:'#ffe27a'});return}
+  // carts roll along the aisles
+  for(const c of k.carts){c.x+=c.dir*c.sp;if(c.x<26||c.x>LW-40)c.dir*=-1;
+    if(k.inv<=0&&Math.abs(me.x-(c.x+9))<12&&Math.abs(me.y-c.y)<10){me.vx=(me.x<c.x+9?-1:1)*4;me.vy=(me.y<c.y?-1:1)*2;lidlLose(1,'VOZÍK!')}}
+  // customers stroll, are solid, and now and then drop a rohlík
+  for(const p of k.cust){p.t--;if(p.t<=0||Math.hypot(p.tx-p.x,p.ty-p.y)<3){[p.tx,p.ty]=lidlFloor();p.t=200+Math.random()*200|0}
+    const dx=p.tx-p.x,dy=p.ty-p.y,dd=Math.hypot(dx,dy)||1,nx=p.x+dx/dd*.5,ny=p.y+dy/dd*.5;if(!lidlSolid(nx,ny,5)){p.x=nx;p.y=ny;p.ang=Math.atan2(dy,dx)}else p.t=0;
+    if(--p.drop<=0){p.drop=700+Math.random()*900|0;k.bonus.push({x:p.x,y:p.y+6,l:600})}
+    const ex=me.x-p.x,ey=me.y-p.y,ed=Math.hypot(ex,ey),MIN=10;if(ed<MIN&&ed>0){me.x=p.x+ex/ed*MIN;me.y=p.y+ey/ed*MIN;const vn=me.vx*ex/ed+me.vy*ey/ed;if(vn<0){me.vx-=vn*ex/ed*1.5;me.vy-=vn*ey/ed*1.5}}}
+  // the guard patrols, chases when he spots you, and throws you out
+  {const g=k.guard,dm=Math.hypot(me.x-g.x,me.y-g.y);if(dm<85&&k.inv<=0)g.chase=150;else if(g.chase>0)g.chase--;
+    let tx,ty,sp;if(g.chase>0){tx=me.x;ty=me.y;sp=2.3}else{[tx,ty]=L_GUARD_WP[g.wp];sp=.9;if(Math.hypot(tx-g.x,ty-g.y)<6)g.wp=(g.wp+1)%4}
+    const dx=tx-g.x,dy=ty-g.y,dd=Math.hypot(dx,dy)||1;g.vx=dx/dd*sp;g.vy=dy/dd*sp;collideL(g);g.ang=Math.atan2(dy,dx);g.anim+=sp*.15;
+    if(g.chase>0&&!(tick%40))k.pop.push({x:g.x,y:g.y-14,t:['STŮJ!','PES SEM NESMÍ!','HALÓ!'][Math.random()*3|0],life:40,col:'#fff6d8'});
+    if(dm<9&&k.inv<=0){lidlLose(3,'VEN!');me.x=44;me.y=360;me.vx=me.vy=0;g.chase=0;g.x=600;g.y=96;g.wp=0;k.inv=120}}
+  // cashiers throw things when you come near the checkouts
+  for(const c of k.cashiers){if(--c.cd<=0&&Math.hypot(me.x-c.x,me.y-c.y)<120){c.cd=90+Math.random()*60|0;const dx=me.x-c.x,dy=me.y-c.y,dd=Math.hypot(dx,dy)||1;k.shots.push({x:c.x,y:c.y-4,vx:dx/dd*2.6,vy:dy/dd*2.6,l:90,k:Math.random()*3|0});tone(500,300,.06,'square',.04)}}
+  for(let i=k.shots.length-1;i>=0;i--){const s=k.shots[i];s.x+=s.vx;s.y+=s.vy;if(--s.l<=0||lidlSolid(s.x,s.y,1)){k.shots.splice(i,1);continue}
+    if(k.inv<=0&&Math.hypot(me.x-s.x,me.y-s.y)<7){k.shots.splice(i,1);k.stun=40;lidlLose(1,'BUM!')}}
+  for(let i=k.pop.length-1;i>=0;i--){const p=k.pop[i];p.y-=.3;if(--p.life<=0)k.pop.splice(i,1)}
+  k.cx=Math.max(0,Math.min(LW-W,me.x-W/2));k.cy=Math.max(0,Math.min(LH-H,me.y-H/2))}
+function drawPersonTop(x,y,ang,shirt,hair,skin){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate((ang||0)+Math.PI/2);ctx.scale(1.5,1.5);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-6,-3,13,9);ctx.fillStyle=shirt;ctx.fillRect(-6,-3,12,6);ctx.fillStyle=skin||'#e8b896';ctx.fillRect(-7,-2,1,3);ctx.fillRect(6,-2,1,3);ctx.fillStyle=hair;ctx.fillRect(-3,-5,6,5);ctx.fillStyle=skin||'#e8b896';ctx.fillRect(-2,-6,4,2);ctx.restore()}
+function drawLidl(){const k=LK;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(!k)return;const sx=shake>0?((tick&2)?2:-2):0;if(shake>0)shake--;
+  ctx.save();ctx.translate(-Math.round(k.cx)+sx,-Math.round(k.cy));ctx.drawImage(LIDLBG,0,0);
+  // exit door lights up once you have them all
+  if(k.got===k.burt.length){ctx.fillStyle=(tick>>3)%2?'#9fe07a':'#5aa05a';ctx.fillRect(18,LH-8,54,3);ctx.font='10px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#14111f';ctx.fillText('VÝCHOD',46,LH-9);ctx.fillStyle='#9fe07a';ctx.fillText('VÝCHOD',45,LH-10)}
+  // buřty on the floor
+  for(const b of k.burt)if(b.on){const x=Math.round(b.x),y=Math.round(b.y)+((tick>>4)%2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x-5,y+2,10,2);ctx.fillStyle='#8a3a2a';ctx.fillRect(x-5,y-2,10,4);ctx.fillStyle='#c0503a';ctx.fillRect(x-4,y-2,8,2);ctx.fillStyle='#e8d0a0';ctx.fillRect(x-6,y-1,1,2);ctx.fillRect(x+5,y-1,1,2)}
+  for(const b of k.bonus){const x=Math.round(b.x),y=Math.round(b.y);if(b.l<120&&(tick>>2)%2)continue;ctx.fillStyle='#c8904a';ctx.fillRect(x-4,y-1,8,3);ctx.fillStyle='#e8b870';ctx.fillRect(x-3,y-1,6,1)}
+  // carts
+  for(const c of k.carts){const x=Math.round(c.x),y=Math.round(c.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+1,y-4,18,12);ctx.fillStyle='#9aa0aa';ctx.fillRect(x,y-6,18,12);ctx.fillStyle='#d0d4da';ctx.fillRect(x+1,y-5,16,10);ctx.fillStyle='#9aa0aa';for(let i=x+3;i<x+17;i+=3)ctx.fillRect(i,y-5,1,10);ctx.fillStyle='#2f5fa8';ctx.fillRect(c.dir>0?x-2:x+18,y-6,2,12)}
+  for(const p of k.cust)drawPersonTop(p.x,p.y,p.ang,p.col,'#4a2a1e');
+  for(const c of k.cashiers)drawPersonTop(c.x,c.y,Math.PI,'#2f5fa8','#6a4a2a');
+  for(const s of k.shots){ctx.fillStyle=['#f0f0f0','#e8b52e','#e2574c'][s.k];ctx.fillRect(Math.round(s.x)-2,Math.round(s.y)-2,4,4)}
+  if(!(k.inv>0&&(tick>>2)%2))drawDog6(k.me,'#ffffff',true,.55);
+  {const g=k.guard;drawPersonTop(g.x,g.y,g.ang,'#26262e','#14141a');if(g.chase>0){ctx.fillStyle='#e2574c';ctx.fillRect(Math.round(g.x)-1,Math.round(g.y)-16,2,5);ctx.fillRect(Math.round(g.x)-1,Math.round(g.y)-10,2,2)}}
+  ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';for(const p of k.pop){ctx.fillStyle='#14111f';ctx.fillText(p.t,p.x+1,p.y+1);ctx.fillStyle=p.col;ctx.fillText(p.t,p.x,p.y)}
+  ctx.restore();
+  // top bar: buřty, time, stars
+  const bx=W/2-80,by=6;ctx.fillStyle='rgba(20,17,31,.85)';ctx.fillRect(bx-46,by-2,212,28);ctx.font='10px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillStyle='#fff6d8';ctx.fillText('BUŘTY '+k.got+' / '+k.burt.length+(k.got===k.burt.length?'  → VÝCHOD!':''),bx-42,by);
+  {const sec=Math.floor(k.time/60),st=lidlStars(k.time),next=k.time/60<=40?40-k.time/60:10-((k.time/60-40)%10),ty=by+12;
+    ctx.fillStyle=next<3&&!k.done&&(tick>>3)%2?'#ff8f4a':'#fff6d8';ctx.fillText('ČAS '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),bx-42,ty);
+    for(let i=0;i<5;i++){const blink=i===st-1&&next<3&&!k.done&&(tick>>3)%2;pixStar(bx+40+i*11,ty+1,i<st&&!blink)}
+    ctx.fillStyle='#a49fc0';ctx.textAlign='right';ctx.fillText(st>0&&!k.done?'hvězda dolů za '+Math.ceil(next)+' s':'',bx+164,ty)}
+  if(k.done){ctx.fillStyle='rgba(0,0,0,'+Math.min(.6,k.done/80)+')';ctx.fillRect(0,0,W,H)}}
+function showLidlHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Lidl</h2><p class="lvl">Level 7 · seber buřty a uteč</p>
+  <ul style="text-align:left;max-width:34em"><li>Ovládáš Ketty <b>šipkami</b>, stejně jako v parku.</li>
+  <li>Mezi regály leží <b>10 buřtů</b>. Seber všechny a uteč <b>východem</b> vlevo dole.</li>
+  <li><b>Ochranka</b> tě honí, když tě zahlédne. Chytí tě = vyhodí tě ke dveřím a vezme ti 3 buřty.</li>
+  <li><b>Pokladní</b> po tobě házejí zboží, když se přiblížíš k pokladnám. Zásah = zpomalení a o buřt méně.</li>
+  <li><b>Vozíky</b> jezdí uličkami. Srážka = o buřt méně.</li>
+  <li><b>Zákazníci</b> ti stojí v cestě, ale občas jim upadne rohlík. Ten je tvůj!</li>
+  <li><b>Na čas:</b> do 40 s máš 5 hvězd, pak každých 10 s o hvězdu méně. Po 90 s je pokus pryč. <b>R</b> = začít znovu.</li></ul>
+  <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}
+function restartLidl(){if(level!==7||!(state==='play'||state==='over'))return;if(paused)setPause(false);hide();initLidl();state='play';keys6.l=keys6.r=keys6.u=keys6.d=0;$('restartB').blur()}
 function showParkHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Park za barákem</h2><p class="lvl">Level 6 · naplň radost</p>
   <ul style="text-align:left;max-width:34em"><li>Ovládáš psa <b>šipkami</b>. Má setrvačnost: rozjíždí se, brzdí a v rychlosti ho to v zatáčce nese.</li>
   <li><b>Obíhej psy</b>, volné i ty na vodítku. Do volných psů narazíš a odrazíš se. Zlatý oblouk ukazuje, kolik oběhu máš. Celý oběh = bonus radosti.</li>
@@ -1406,14 +1513,14 @@ function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w|
   caption(lb,t>20?(tauntOver?'KONEC HRY':'BOSS VYHRÁL TOHLE KOLO'):'',tauntOver?'#ff8f8f':'#e8b52e')}
 
 /* ---------- level transitions and the other cutscenes ---------- */
-const CARDS={6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
-const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK'];
+const CARDS={7:['LEVEL 7','LIDL','Mezi regály leží buřty. Seber je a zdrhni!'],6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
+const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK','LIDL'];
 let sumTreats=0,sumTotal=0,levelStartScore=0,catsDone=0,sumCats=0,sumCatsTot=0,gameT=0,groomResult=null;
 function catDone(ct){if(!ct.done){ct.done=1;catsDone++}}
 function goLevel(n){if(n!==level){sumTreats+=treats;sumTotal+=totalTreats;sumCats+=catsDone;sumCatsTot+=totalCats}catsDone=0;treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
   if(n===3){cpX=232;placeDog(232);dog.face=-1;cam=MW*T-W}else{cpX=3;placeDog(3);cam=0}
   parts.length=pops.length=0;state='cut';cutKind='card';cutT=0;$('hud').style.opacity=0;hud()}
-function endCard(){if(level===4){startPaniCut();return}if(level===5){initGroom();showGroomHelp();return}if(level===6){initPark();showParkHelp();return}state='play';$('hud').style.opacity=1;if(level===2)zbGo('intro')}
+function endCard(){if(level===4){startPaniCut();return}if(level===5){initGroom();showGroomHelp();return}if(level===6){initPark();showParkHelp();return}if(level===7){initLidl();showLidlHelp();return}state='play';$('hud').style.opacity=1;if(level===2)zbGo('intro')}
 function startStatueCut(){groundDog();state='cut';cutKind='statue';cutT=0;dog.vx=0;keys.left=keys.right=0;$('hud').style.opacity=0}
 function startHomeCut(){groundDog();state='cut';cutKind='home';cutT=0;dog.vx=0;keys.left=keys.right=0;$('hud').style.opacity=0}
 function startPaniCut(){state='cut';cutKind='pani';cutT=0;boss.face=-1;$('hud').style.opacity=0}
@@ -1764,6 +1871,7 @@ function step(){
   tick++;clouds+=.06;
   if(level===5&&state==='play'){updateGroom();keys.jumpPressed=0;groomPress=false;return}
   if(level===6&&state==='play'){updatePark();keys.jumpPressed=0;return}
+  if(level===7&&state==='play'){updateLidl();keys.jumpPressed=0;return}
   if(state==='play')updateDog();
   else if(state==='dying'){dog.vy+=.3;dog.y+=dog.vy;if(--deathT<=0){lives--;hud();if(inBossFight())startTaunt();else if(lives<=0){state='over';showOver()}else respawn()}}
   else if(state==='win')updateWin();
@@ -1789,7 +1897,8 @@ function drawBubble(e,x,y){if(!(e.sayT>0&&e.say))return;const cx=Math.round(cam)
 function layer(img,f,y=0){const w=img.width,off=-(((cam*f)%w)+w)%w;for(let x=Math.round(off);x<W;x+=w)ctx.drawImage(img,x,y)}
 function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
   if(level===5){drawGroom();if(state==='cut')drawOtherCut();return}
-  if(level===6){if(state==='win'&&WIN_IMG.complete&&WIN_IMG.naturalWidth){drawFinal();return}drawPark();if(state==='cut')drawOtherCut();return}
+  if(level===7){if(state==='win'&&WIN_IMG.complete&&WIN_IMG.naturalWidth){drawFinal();return}drawLidl();if(state==='cut')drawOtherCut();return}
+  if(level===6){drawPark();if(state==='cut')drawOtherCut();return}
   const cx=Math.round(cam)+(shake>0?((tick&2)?2:-2):0);
   if(level===3)ctx.clearRect(0,0,W,H);else ctx.drawImage(level===2?SKY2:SKY,0,0);
   if(level===1||level===2)for(let i=0;i<4;i++){const x=((i*140-cam*.05-clouds)%560+560)%560-60;ctx.drawImage(CLOUD,Math.round(x),14+i*11%30)}
@@ -1972,27 +2081,27 @@ function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h
   {const z=Math.min(1.2,.97*W/(.8*w));w*=z;h*=z}const ix=(W-w)/2,iy=Math.max(H-h,Math.min(0,H*.04-h*.135)),a=Math.min(1,(tick-winShowT)/40);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ix,iy,w,h);ctx.imageSmoothingEnabled=false;
   // the total score sits on the empty path, bottom left (the circled spot)
-  if(level===6){const cxs=Math.round(ix+w*.25),cys=Math.min(H-86,Math.round(iy+h*.52)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
+  if(level===7){const cxs=Math.round(ix+w*.25),cys=Math.min(H-98,Math.round(iy+h*.48)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
     const out=(t,size,y,col)=>{ctx.font=size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tw=Math.ceil(ctx.measureText(t).width),x=Math.round(cxs-tw/2);ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)};
     // 100 % = every treat, every cat stomped or chased off, and 5 stars in both the haircut and the park
     const tot=sumTotal+totalTreats,cTot=sumCatsTot+(level<=3?totalCats:0),cDone=sumCats+(level<=3?catsDone:0);
-    const pT=tot?(sumTreats+treats)/tot:1,pC=cTot?cDone/cTot:1,sG=groomResult?groomResult.stars:0,sP=parkResult?parkResult.stars:0,pct=Math.round(100*(pT+pC+sG/5+sP/5)/4);
+    const pT=tot?(sumTreats+treats)/tot:1,pC=cTot?cDone/cTot:1,sG=groomResult?groomResult.stars:0,sP=parkResult?parkResult.stars:0,sL=lidlResult?lidlResult.stars:0,pct=Math.round(100*(pT+pC+sG/5+sP/5+sL/5)/5);
     const sec=Math.floor(gameT/60),tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),20,cys+11,'#ffc23a');
     out('SPLNĚNO '+pct+' %   ČAS '+tm,10,cys+34,'#ffc23a');
     out('pochoutky '+Math.round(pT*100)+' %   kočky '+Math.round(pC*100)+' %',10,cys+46,'#fff6d8');
     const starRow=(lab,n,y)=>{ctx.font='10px '+FONT;const lw=Math.ceil(ctx.measureText(lab).width),tw=lw+4+55,x0=Math.round(cxs-tw/2);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#2a1406';ctx.fillText(lab,x0+1,y+1);ctx.fillStyle='#fff6d8';ctx.fillText(lab,x0,y);for(let i=0;i<5;i++)pixStar(x0+lw+4+i*11,y+1,i<n)};
-    starRow('stříhání',sG,cys+58);starRow('park',sP,cys+70)
+    starRow('stříhání',sG,cys+58);starRow('park',sP,cys+70);starRow('lidl',sL,cys+82)
     // teaser bottom right, on the empty road
     {const rx=Math.round(W-8);ctx.font='10px '+FONT;for(const[t,y,col]of[['MORE LEVELS',H-34,'#fff6d8'],['COMING SOON!',H-23,'#ffc23a']]){const tw=Math.ceil(ctx.measureText(t).width),x=rx-tw;ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)}}}
   ctx.globalAlpha=1}
 function showWin(){const bonus=lives*500;score+=bonus;hud();winShowT=tick;
-  if(level===6){$('hud').style.opacity=0;show(`<button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`);scr.classList.add('final');return}
+  if(level===7){$('hud').style.opacity=0;show(`<button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`);scr.classList.add('final');return}
   show(`<h2>Ketty – královna parku!</h2><p class="lvl">Konec hry · utekla paničce a naplnila si radost</p><table>
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
-function showOver(){show(`<h2>${level===5?'Panička tě ostříhala':level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
+function showOver(){show(`<h2>${level===5?'Panička tě ostříhala':level===7?'Čas vypršel':level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
 function primary(){audioOn();if((state==='win'||state==='over'||state==='help')&&scr.hidden)return; // only act on a screen that is actually showing (not during the win celebration)
   if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1){newGame();startPre()}else goLevel(level)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
 
@@ -2001,10 +2110,10 @@ const kmap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'
 addEventListener('keydown',e=>{
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
   if(e.code==='KeyP'){if(!e.repeat)togglePause();return}
-  if(e.code==='KeyR'&&level===6){if(!e.repeat)restartPark();return}
+  if(e.code==='KeyR'&&level>=6){if(!e.repeat){if(level===7)restartLidl();else restartPark()}return}
   if(paused)return;
   if(e.code==='KeyM'){toggleMute();return}
-  if(level===6){const m6={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'}[e.code];if(m6&&state==='play'){keys6[m6]=1;e.preventDefault();return}}
+  if(level>=6){const m6={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'}[e.code];if(m6&&state==='play'){keys6[m6]=1;e.preventDefault();return}}
   if(level===5&&state==='play'&&!e.repeat&&['Space','ArrowUp','ArrowLeft','ArrowRight','KeyX','KeyW','KeyB'].includes(e.code)){groomPress=true;e.preventDefault();return}
   if(e.code==='KeyX'||e.code==='KeyB'){if(!e.repeat){audioOn();bark()}return}
   if((e.code==='Space'||e.code==='Enter')&&state==='cut'){if(!e.repeat&&cutT>20)skipCut();return}
@@ -2025,7 +2134,7 @@ function setPause(on){paused=on;$('pauseOv').hidden=!on;$('pauseB').textContent=
 function togglePause(){setPause(!paused)}
 // level 6: start the park over straight away (no help screen)
 function restartPark(){if(level!==6||!(state==='play'||state==='over'))return;if(paused)setPause(false);hide();initPark();state='play';keys6.l=keys6.r=keys6.u=keys6.d=0;$('restartB').blur()}
-$('restartB').addEventListener('click',()=>restartPark());
+$('restartB').addEventListener('click',()=>{if(level===7)restartLidl();else restartPark()});
 $('pauseB').addEventListener('click',()=>togglePause());$('pauseOv').addEventListener('click',()=>setPause(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&(state==='play'||state==='dying'))setPause(true)});
 function toggleMute(){muted=!muted;$('mute').textContent='ZVUK: '+(muted?'VYP':'ZAP');$('mute').blur()}
@@ -2040,7 +2149,7 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joyV.x=joyV.y=0;knob.style.transform=''};
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 const coarseMQ=matchMedia('(pointer:coarse)');
-function syncTouchUI(){const park=level===6&&(state==='play'||state==='win');joyEl.hidden=!(coarseMQ.matches&&level===6&&state==='play');$('corner').classList.toggle('park',level===6);$('restartB').hidden=!(level===6&&(state==='play'||state==='over'));$('pad').style.visibility=park?'hidden':''}
+function syncTouchUI(){const park=level>=6&&(state==='play'||state==='win');joyEl.hidden=!(coarseMQ.matches&&level>=6&&state==='play');$('corner').classList.toggle('park',level>=6);$('restartB').hidden=!(level>=6&&(state==='play'||state==='over'));$('pad').style.visibility=park?'hidden':''}
 function setFsMode(on){document.body.classList.toggle('fsmode',on);$('fs').textContent=on?'ZPĚT':'CELÁ OBRAZOVKA';fit()}
 $('fs').addEventListener('click',()=>{audioOn();const d=document,el=d.documentElement;
   if(document.body.classList.contains('fsmode')){if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}setFsMode(false);return}
