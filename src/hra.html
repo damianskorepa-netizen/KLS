@@ -614,6 +614,66 @@ const U_TREX_R=(()=>{const c=mk(U_TREX.width,U_TREX.height+13),g=c.getContext('2
   // lance with a pennant pointing ahead over the head
   line(g,34,11,14,3,'#8a5a2e');P(g,14,3,2,1,STEELl);P(g,17,4,4,1,TABARD);P(g,18,5,3,1,CROSS);P(g,19,6,2,1,TABARD);
   return outline(c,'#2a1f16')})();
+/* ---------- level 8 (dream): crusaders, Hussites and the crusader riding a living T. rex ---------- */
+let dream=false,hussites=[];
+// a walking crusader, two frames, facing left (flipped for right), like the cats: CRUSW[frame][0 left|1 right]
+const CRUSW=[0,1].map(f=>{const c=mk(16,22),g=c.getContext('2d');
+  // legs in steel, walking
+  if(f){P(g,5,15,2,6,STEEL);P(g,10,15,2,5,STEELd);P(g,4,20,3,2,STEELd);P(g,10,19,3,2,'#3a3f46')}else{P(g,6,15,2,6,STEEL);P(g,9,15,2,6,STEELd);P(g,5,20,3,2,STEELd);P(g,9,20,3,2,'#3a3f46')}
+  // sword held up behind
+  line(g,13,1,13,10,STEELl);P(g,12,9,3,1,'#c8a040');P(g,13,10,1,2,'#6b4a32');
+  tabard(g,5,6,7,9);P(g,5,14,7,1,STEELd);P(g,11,7,2,5,STEEL);P(g,12,11,2,1,STEELd);
+  helm(g,5,0);P(g,7,-1,2,1,CROSS);
+  // kite shield in front
+  P(g,1,7,5,7,TABARD);P(g,2,14,3,1,TABARD);P(g,3,15,1,1,TABARD);P(g,3,8,1,6,CROSS);P(g,1,10,5,1,CROSS);P(g,1,7,5,1,STEELl);
+  const o=outline(c,'#1e150e');return[o,flipH(o)]});
+// a crusader on foot (boss phase 2), facing left like Žižka's foot sprite base is right: build right-facing and flip
+const CRUSF_R=(()=>{const c=mk(24,38),g=c.getContext('2d');
+  P(g,8,26,4,10,STEEL);P(g,13,26,4,10,STEELd);P(g,7,35,5,2,'#3a3f46');P(g,13,35,5,2,'#3a3f46');
+  tabard(g,7,12,10,14);P(g,7,25,10,1,STEELd);P(g,5,13,2,8,STEEL);P(g,17,13,2,7,STEEL);
+  helm(g,9,4);P(g,9,4,6,7,STEEL);P(g,9,4,6,1,STEELl);P(g,9,7,6,1,'#1a1a20');P(g,14,5,1,6,STEELd);P(g,11,2,2,2,CROSS);P(g,10,1,4,1,CROSS);
+  // a mace raised in the front hand
+  P(g,18,8,1,8,'#6b4a32');P(g,17,5,3,4,STEELd);P(g,16,6,1,1,STEEL);P(g,20,6,1,1,STEEL);
+  // shield on the back arm
+  P(g,1,14,6,9,TABARD);P(g,2,23,4,1,TABARD);P(g,3,15,2,8,CROSS);P(g,1,17,6,2,CROSS);
+  return outline(c,'#1e150e')})(),CRUSF_L=flipH(CRUSF_R);
+// the living T. rex (green, in barding), base facing left; with or without the knight; two running frames
+function trexCanvas(rider,f){const c=mk(66,64),g=c.getContext('2d'),G='#4f8a3a',Gl='#76b356',Gd='#2f5a24',Gk='#244a1c',BE='#c8c07a',o=14,p=(x,y,w,h,col)=>P(g,x,y+o,w,h,col);
+  // far leg
+  p(28,32,6,6,Gd);p(29+(f?2:-1),38,4,8,Gd);p(27+(f?2:-1),46,8,2,Gk);
+  // tail
+  for(let i=0;i<18;i++){const th=Math.max(2,9-(i>>1));p(46+i,17+(i*6/18|0),1,th,G);p(46+i,17+(i*6/18|0),1,1,Gl)}
+  // body and belly
+  p(22,16,26,18,G);p(24,14,22,2,G);p(24,34,20,2,G);p(23,15,24,1,Gl);p(24,26,16,8,BE);p(24,33,16,1,'#a8a060');
+  // neck and head with an open jaw full of teeth
+  p(17,12,9,11,G);p(4,8,14,2,G);p(2,10,18,8,G);p(3,9,13,1,Gl);p(3,19,15,4,G);p(4,22,12,1,Gd);p(3,18,15,1,'#5a1a1a');
+  for(let x=4;x<17;x+=2){p(x,17,1,1,'#fff8e6');p(x+1,19,1,1,'#fff8e6')}
+  p(13,11,2,2,'#ffe14d');p(13,11,1,1,'#14111f');p(12,10,4,1,Gk);p(3,11,1,1,Gk);
+  // tiny arm
+  p(20,25,4,2,G);p(19,27,2,1,Gd);
+  // near leg, running
+  p(36,30,9,8,G);p(36,30,9,1,Gl);p(38+(f?-2:1),38,5,8,G);p(35+(f?-2:1),46,9,2,Gd);p(35+(f?-2:1),46,1,1,'#fff8e6');
+  // barding: head plate with a spike, caparison with the red cross, saddle
+  p(5,7,10,2,STEEL);p(5,7,10,1,STEELl);p(9,4,2,3,STEELl);p(9,3,1,1,STEELd);
+  p(26,14,20,10,TABARD);p(26,14,20,1,'#fffaf0');p(34,15,3,8,CROSS);p(30,18,11,2,CROSS);for(let x=26;x<46;x+=3)p(x,24,2,1,CROSS);
+  p(31,10,12,4,'#7a4a24');p(31,10,12,1,'#a06a3a');p(42,7,3,5,'#7a4a24');p(30,8,2,3,'#7a4a24');
+  if(rider){
+    P(g,34,16,8,5,STEEL);P(g,34,16,8,1,STEELl);P(g,33,21,3,9,STEEL);P(g,33,21,1,9,STEELl);P(g,32,29,5,2,STEELd);
+    tabard(g,34,6,8,10);P(g,32,7,2,6,STEEL);P(g,42,7,2,5,STEEL);P(g,41,11,2,2,STEELd);
+    helm(g,35,0);P(g,37,-1,2,1,CROSS);
+    // lance with a pennant over the T. rex's head
+    line(g,33,10,8,2,'#8a5a2e');P(g,6,1,3,2,STEELl);P(g,12,3,4,1,TABARD);P(g,13,4,3,1,CROSS);P(g,14,5,2,1,TABARD)}
+  return outline(c,'#14200f')}
+const TREXR=[0,1].map(f=>{const a=trexCanvas(true,f);return[a,flipH(a)]}),TREXA=[0,1].map(f=>{const a=trexCanvas(false,f);return[a,flipH(a)]});
+// a Hussite in a kettle hat with a flail; one of them carries the banner with the chalice
+const HUS=[0,1].map(k=>{const c=mk(20,30),g=c.getContext('2d'),oy=4,p=(x,y,w,h,col)=>P(g,x,y+oy,w,h,col);
+  p(5,18,2,6,'#5a4a3a');p(9,18,2,6,'#4a3a2e');p(4,23,3,2,'#2e241c');p(9,23,3,2,'#2e241c');
+  p(4,9,8,9,k?'#6a5a7a':'#7a6a4a');p(4,9,8,1,k?'#8a7a9a':'#9a8a64');for(let y=11;y<17;y+=2)p(5,y,6,1,k?'#5a4a6a':'#6a5a3e');p(4,15,8,1,'#3a2a1a');
+  p(5,4,6,5,'#e8b890');p(6,5,1,1,'#2a1f16');p(9,5,1,1,'#2a1f16');p(5,7,6,2,'#6b4a2a');
+  p(5,1,6,3,STEEL);p(6,1,4,1,STEELl);p(3,3,10,1,STEEL);p(3,3,10,1,STEELd);
+  if(k){line(g,14,oy+12,14,0,'#6b4a32');P(g,15,0,5,7,'#c0302a');P(g,16,2,3,1,'#e8b52e');P(g,17,3,1,2,'#e8b52e');P(g,16,5,3,1,'#e8b52e');p(12,11,2,2,'#e8b890')}
+  else{p(12,11,2,2,'#e8b890');line(g,13,oy+11,16,oy+2,'#8a5a2e');P(g,15,oy-4,3,5,'#8a5a2e');P(g,16,oy-1,1,2,'#5a3a1e')}
+  return outline(c,'#1e150e')});
 // how deep Gottwald lies under the ground surface (the same in every level, as in the Žižka fight)
 const GOTT_DEPTH=26;
 function buildUnder(){const out=[],r=rng(4242+level);
@@ -739,9 +799,10 @@ function buildLevel(lv=level){
     totalTreats=items.length;totalCats=0;STATUE_X=lv===2?8*T:-99999;TOIX=-99999;
     A1={l:-99,r:-98};A2={l:0,r:AW*T};arena=A2;statueMode=lv===2?'none':'pedestal';
     boss={x:(16+dx)*T,y:9*T-40,w:16,h:40,vx:0,vy:0,face:-1,hp:10,st:lv===4?'wait':'none',t:0,inv:0,say:'',sayT:0,anim:0,throws:0,onGround:true};
-    maces=[];horseRun=null;zb={x:(14+dx)*T,y:9*T-38,w:36,h:38,foot:false,vx:0,vy:0,face:-1,hp:6,st:lv===2?'wait':'none',t:0,inv:0,say:'',sayT:0,anim:0,onGround:true};
+    maces=[];horseRun=null;zb={x:(14+dx)*T,y:9*T-ZRH(),w:ZRW(),h:ZRH(),foot:false,vx:0,vy:0,face:-1,hp:6,st:lv===2?'wait':'none',t:0,inv:0,say:'',sayT:0,anim:0,onGround:true};
     mini={st:'gone',door:0,hp:0,x:-999,y:0,w:1,h:1,lure:0,stolen:true};
     // in the Žižka fight Gottwald's coffin stays buried under the ceremonial space too
+     hussites=dream&&lv===2?[{x:6,gy:9*T,k:1,ph:0},{x:24,gy:9*T,k:0,ph:9},{x:44,gy:9*T,k:2,ph:4}]:[];
      under=[];if(lv===2){const C=cerLayout();under.push({img:U_GOTT,x:Math.round((C.br[0]+C.br[1])/2-U_GOTT.width/2),y:C.gy+GOTT_DEPTH,kind:'gott'})}
      return;
   }
@@ -771,10 +832,11 @@ function buildLevel(lv=level){
 
   // night: the cats are back, more of them and bigger
   if(lv===3)[40,58,66,74,88,98,124,135,140,153,164,185,194].forEach((x,i)=>cat(x,'cnh'[i%3]));
+  if(lv===1&&dream)[40,66,88,124,140,164,185].forEach((x,i)=>cat(x,'cnh'[i%3]));
   const big=lv===3;
   // never two cats on top of each other: a cat closer than 3 tiles to one already placed is left out
   const usedX=[];
-  catQ.forEach(([x,t])=>{if(usedX.some(u=>Math.abs(u-x)<3))return;usedX.push(x);const h=big?15:10,w=big?20:14;cats.push({x:x*T+1,y:topOf(x)*T-h,w,h,vx:big?-.6:-.45,vy:0,t,big,alive:true,sq:0,kick:0,hopT:40+((x*13)%60),anim:0,onGround:false})});
+  catQ.forEach(([x,t])=>{if(usedX.some(u=>Math.abs(u-x)<3))return;usedX.push(x);const h=dream?20:big?15:10,w=dream?12:big?20:14;cats.push({x:x*T+1,y:topOf(x)*T-h,w,h,vx:big?-.6:-.45,vy:0,t,big,crus:dream,alive:true,sq:0,kick:0,hopT:40+((x*13)%60),anim:0,onGround:false})});
   D('panel',PANX); D('cont',2*T); D('plamp',5*T);
   D('site',47*T); D('fence',46*T); D('sign',34*T+4);
   // grove between the footbridge and the construction site
@@ -794,13 +856,14 @@ function buildLevel(lv=level){
   pits=[];for(let x=0;x<MW;x++){if(x>=16&&x<=33||topOf(x)<MH)continue;let e=x;while(e+1<MW&&topOf(e+1)===MH)e++;
     const top=Math.min(topOf(Math.max(0,x-1)),topOf(Math.min(MW-1,e+1)))*T;pits.push({x0:x*T,top,img:pitCanvas((e-x+1)*T,H-top,x)});x=e}
   TOIX=143*T;
+  hussites=dream?[12,60,96,118,158,198,226].map((x,i)=>({x:x*T,gy:topOf(x)*T,k:i%3===1?1:0,ph:i*17})):[];
   under=buildUnder();
   totalTreats=items.length+Object.keys(boxC).length; totalCats=cats.length;
   STATUE_X=208*T; goalX=0;
   A1={l:128*T,r:148*T}; A2={l:200*T,r:220*T}; arena=null; statueMode='pedestal';
   boss={x:-9999,y:0,w:16,h:40,vx:0,vy:0,face:-1,hp:3,st:'none',t:0,inv:0,say:'',sayT:0,anim:0,throws:0,onGround:true};
   zb={st:'none',x:-9999,y:0,w:1,h:1};
-  mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:6,bread:false,st:lv===1?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1,hpShow:0,onGround:true,door:0};
+  mini={x:TOIX+3,y:6*T-40,w:14,h:40,vx:0,vy:0,face:-1,hp:6,bread:false,st:lv===1&&!dream?'hidden':'gone',t:0,inv:0,say:'',sayT:0,anim:0,lure:0,lift:0,stolen:lv!==1||dream,hpShow:0,onGround:true,door:0};
 }
 let arena,A1,A2,boss,mini,combs=[],lamps=[],TOIX=0,pits=[];
 // excavation barrier behind a pit: posts on both edges, red-white tape in two sagging rows, and a heap of dug-out soil on the right
@@ -889,7 +952,7 @@ const parts=[],pops=[],bumps=[];
 const keys={left:0,right:0,jump:0,jumpPressed:0};
 
 function placeDog(tx){dog.autoTo=null;dog.x=tx*T;dog.y=topOf(tx)*T-dog.h;dog.vx=dog.vy=0;dog.face=1;dog.onGround=true}
-function newGame(){buildLevel(1);catsDone=0;sumCats=0;sumCatsTot=0;gameT=0;groomResult=null;parkResult=null;lidlResult=null;ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
+function newGame(){buildLevel(1);catsDone=0;sumCats=0;sumCatsTot=0;gameT=0;groomResult=null;parkResult=null;lidlResult=null;arcResult=null;dream=false;hussites=[];ego=0;barkMeter=0;barkCharges=0;sumTreats=0;sumTotal=0;levelStartScore=0;dogHidden=false;score=0;lives=3;treats=0;stomps=0;combo=0;cpX=7;placeDog(cpX);cam=0;parts.length=pops.length=bumps.length=0;hud()}
 
 /* ---------- physics ---------- */
 function solidAt(tx,ty){if(tx<0||tx>=MW)return true;if(ty<0||ty>=MH)return false;return solidCh(map[ty][tx])}
@@ -932,7 +995,7 @@ function updateDog(){
   for(const lamp of lamps)if(!lamp.on&&(level===3?dog.x<lamp.x:dog.x>lamp.x)){lamp.on=true;cpX=lamp.cp;sfx.check();burst(lamp.x+5,lamp.gy-42,['#ffe27a','#fff'],12);popup(lamp.x-16,lamp.gy-56,'CHECKPOINT','#ffe27a')}
   if(!arena&&level===1){
     if(mini.st==='hidden'&&dog.x>=A1.l+3*T){arena=A1;cpX=A1.l/T+1;startCut()}
-    else if(dog.x>=231*T){startStatueCut();return}
+    else if(dog.x>=231*T){if(dream)goLevel(2,true);else startStatueCut();return}
   }
   if(level===3&&dog.x<=doorX()+4){startHomeCut();return}
   if(arena){if(dog.x<arena.l){dog.x=arena.l;dog.vx=0}if(dog.x>arena.r-dog.w){dog.x=arena.r-dog.w;dog.vx=0}}
@@ -1022,7 +1085,7 @@ function updateIntro(){cutT++;cam=0;
   if(cutT>=INTRO_END)endIntro()}
 function endIntro(){state='play';introDoor=0;$('hud').style.opacity=1;if(dog.x<doorX()+40)dog.x=doorX()+40-7;dog.vx=0}
 function skipCut(){if(cutKind==='pre')startIntro();else if(cutKind==='intro')endIntro();else if(cutKind==='toi'){mini.door=1;mini.x=TOIX-20;endCut()}
-  else if(cutKind==='statue')goLevel(2);else if(cutKind==='home')goLevel(4);else if(cutKind==='pani')endPani();else if(cutKind==='card'&&cutT>40)endCard();else if(cutKind==='taunt'&&cutT>30)endTaunt();else if(cutKind==='finale'&&cutT>110)goLevel(5)}
+  else if(cutKind==='statue')goLevel(2);else if(cutKind==='dream')goLevel(1,true);else if(cutKind==='home')goLevel(4);else if(cutKind==='pani')endPani();else if(cutKind==='card'&&cutT>40)endCard();else if(cutKind==='taunt'&&cutT>30)endTaunt();else if(cutKind==='finale'&&cutT>110)goLevel(5)}
 function drawIntro(){const t=cutT,fx=doorX()+20,fy=150;
   const z=t<100?2.3:1+(1-ease((t-100)/30))*1.3;zoomShot(z,fx,fy);
   cineFX();const lb=Math.round(22*(t<16?ease(t/16):t>INTRO_END-20?ease((INTRO_END-t)/20):1));ctx.fillStyle='#000';ctx.fillRect(0,0,W,lb);ctx.fillRect(0,H-lb,W,lb);
@@ -1033,6 +1096,8 @@ function drawIntro(){const t=cutT,fx=doorX()+20,fy=150;
 /* ---------- boss 2: Jan Žižka on horseback ---------- */
 function zbSay(s,t=90){zb.say=s;zb.sayT=t}
 function zbGo(s){zb.st=s;zb.t=0}
+const ZRW=()=>dream?40:36,ZRH=()=>dream?48:38;
+const zs=(a,b)=>dream?b:a;
 // Žižka in pieces: the horse alone, and Žižka on foot (bronze patina), plus his mace as a projectile
 function zizkaParts(rider,horse){const c=mk(48,50),g=c.getContext('2d'),oy=6,B='#4f7466',L='#86ab9b',S='#2f4a41',D='#22352f';const p=(x,y,w,h,col)=>P(g,x,y+oy,w,h,col);
   if(horse){p(3,19,3,3,S);p(2,21,3,8,S);p(3,29,2,4,S);p(7,30,3,10,S);p(11,30,3,10,B);p(24,30,3,10,B);p(28,30,3,4,B);p(30,33,3,3,B);p(32,35,2,2,D);
@@ -1053,7 +1118,7 @@ function zbSpeech(a){return a[Math.random()*a.length|0]}
 function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return;b.t++;if(b.inv>0)b.inv--;if(b.sayT>0)b.sayT--;
   const lost=(6-b.hp)*1.7,cxB=b.x+b.w/2,tw=Math.sign((dog.x+7)-cxB)||-1,gy=9*T;
   switch(b.st){
-    case 'intro':b.vx=0;b.face=tw;if(b.t===1)zbSay('Kdo ruší můj klid na Vítkově?!',110);if(b.t>110)zbGo('charge');break;
+    case 'intro':b.vx=0;b.face=tw;if(b.t===1)zbSay(zs('Kdo ruší můj klid na Vítkově?!','Deus vult! Vítkov bude náš!'),110);if(b.t>110)zbGo('charge');break;
     // phase 1: on horseback
     case 'trot':b.face=tw;b.vx=tw*(.7+lost*.07);b.anim++;if(b.t>100-lost*6)zbGo('charge');break;
     // special: an unstoppable charge across the whole arena — you can only get out of the way
@@ -1069,7 +1134,7 @@ function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return
     case 'leap':if(b.t===1){b.face=tw;const dx=(dog.x+7)-cxB;b.vy=-7.5;b.vx=Math.max(-3.2,Math.min(3.2,dx/46));sfx.jump()}
       if(b.t>4&&b.onGround){shake=12;sfx.bump();waves.push({x:cxB,vx:-2},{x:cxB,vx:2});burst(cxB,gy,['#cfc8ba'],8,1.5);zbGo('trot')}break;
     // halfway: the horse throws him and bolts
-    case 'dismount':if(b.t===1){horseRun={x:b.x,y:b.y,vx:(b.face>0?1:-1)*3.6,face:b.face,back:false};b.foot=true;b.x+=11;b.w=14;b.h=32;b.y=gy-32-20;b.vy=-3.5;b.vx=-b.face*1.2;shake=18;sfx.bump();zbSay('Můj kůň!',80)}
+    case 'dismount':if(b.t===1){horseRun={x:b.x,y:b.y,vx:(b.face>0?1:-1)*3.6,face:b.face,back:false};b.foot=true;b.x+=11;b.w=14;b.h=32;b.y=gy-32-20;b.vy=-3.5;b.vx=-b.face*1.2;shake=18;sfx.bump();zbSay(zs('Můj kůň!','Můj tyranosaurus!'),80)}
       if(b.onGround)b.vx=0;if(b.t===90)zbSay('Ty psisko! Teď uvidíš!',90);if(b.t>150)zbGo('walk2');break;
     // phase 2: on foot, throws maces
     case 'walk2':b.face=tw;b.vx=tw*(.9+(3-b.hp)*.08);b.anim++;if(b.t>90-(3-b.hp)*8)zbGo(Math.random()<.6?'throw':'slam2');break;
@@ -1082,11 +1147,12 @@ function updateZb(){const b=zb;if(level!==2||b.st==='none'||b.st==='wait')return
     case 'hurt':fleeFrom(b,A2,b.foot?2.2:2.6);if(b.t>10&&b.vx===0&&b.onGround)zbGo(b.foot?'throw':'charge');break;
     case 'defeat':{b.vx=0;
       if(b.foot){if(!horseRun)horseRun={x:A2.r+10,y:gy-38,vx:-3,face:-1,back:true};horseRun.back=true;const hx=b.x-11,d=hx-horseRun.x;horseRun.vx=Math.abs(d)>3?Math.sign(d)*3:0;horseRun.face=horseRun.vx?Math.sign(horseRun.vx):1;
-        if(horseRun.vx===0&&b.t>60){b.foot=false;b.x=hx;b.w=36;b.h=38;b.y=gy-38;horseRun=null;sfx.jump()}break}
+        if(horseRun.vx===0&&b.t>60){b.foot=false;b.x=hx;b.w=ZRW();b.h=ZRH();b.y=gy-ZRH();horseRun=null;sfx.jump()}break}
+      if(dream&&b.t>120){b.flee=1;b.face=1;b.vx=3.2;b.anim+=2;if(b.t%8===0){sfx.bump();burst(b.x,9*T,['#cfc8ba'],2,.6)}if(b.x>A2.r+90){b.st='none';b.flee=0}break}
       if(b.t>150){const ML=memLayout(),tx=ML.sx+2;const d=tx-b.x;b.vx=Math.abs(d)>1?Math.sign(d)*.8:0;b.face=b.vx?Math.sign(b.vx):1;b.anim++;
         if(b.vx===0){b.face=1;b.y-=1.2;b.vy=0;if(b.y+b.h<=ML.pedTop){statueMode='pedestal';b.st='none'}return}}}break;
   }
-  b.vy=Math.min(b.vy+.35,8);b.x+=b.vx;b.hitWall=false;const L=A2.l+4,R=A2.r-b.w-4;if(b.x<L){b.x=L;b.hitWall=true}if(b.x>R){b.x=R;b.hitWall=true}
+  b.vy=Math.min(b.vy+.35,8);b.x+=b.vx;b.hitWall=false;const L=A2.l+4,R=A2.r-b.w-4;if(b.x<L){b.x=L;b.hitWall=true}if(b.x>R&&!b.flee){b.x=R;b.hitWall=true}
   if(b.st==='charge'&&b.t>=44&&b.pause===0&&b.hitWall){b.passN++;shake=8;sfx.bump();if(b.passN>=b.passes){zbGo('dizzy');shake=14;zbSay('Uf… ta zeď…',60)}else b.pause=16}
   if(b.st==='hurt'&&b.hitWall)b.vx=0;
   moveY(b);
@@ -1108,9 +1174,9 @@ function updateWaves(){for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.x+=
   if(state==='play'&&dog.inv<=0&&dog.y+dog.h>9*T-10&&Math.abs(dog.x+7-w.x)<7)die();
   if(w.x<A2.l-10||w.x>A2.r+10)waves.splice(i,1)}}
 function hitZb(){const b=zb;b.hp--;addBark();dog.vy=keys.jump?-7.5:-6.5;score+=1000;stomps++;sfx.stomp();sfx.ouch();burst(b.x+b.w/2,b.y,['#fff','#ffe27a','#86ab9b'],14,2);popup(b.x,b.y-8,'+1000');hud();waves.length=0;maces.length=0;
-  if(b.hp<=0){zbGo('defeat');zbSay('Dobrá, psíku. Vítkov je tvůj.',200);items.push({x:(A2.l+A2.r)/2-10,y:9*T-70,w:20,h:12,k:'B',ph:0,pop:0,vy:-3,fall:true})}
+  if(b.hp<=0){zbGo('defeat');zbSay(zs('Dobrá, psíku. Vítkov je tvůj.','Ústup! Husité vyhráli!'),200);items.push({x:(A2.l+A2.r)/2-10,y:9*T-70,w:20,h:12,k:'B',ph:0,pop:0,vy:-3,fall:true})}
   else if(b.hp===3&&!b.foot){zbGo('dismount');b.inv=200}
-  else{zbGo('hurt');b.inv=150;zbSay(['Hrome!','Psí husita?!','Taková drzost!','Ještě nejsem poražen!'][b.hp%4],70)}}
+  else{zbGo('hurt');b.inv=150;zbSay(dream?['Au, má helma!','Psí husita?!','Pes s cepem?!','Ještě nejsem poražen!'][b.hp%4]:['Hrome!','Psí husita?!','Taková drzost!','Ještě nejsem poražen!'][b.hp%4],70)}}
 /* ---------- finale: panička's unstoppable lunge, then the last still ---------- */
 const FIN_END=560;
 function startFinale(){state='cut';cutKind='finale';cutT=0;$('hud').style.opacity=0;combs.length=0;const b=boss;b.inv=0;b.vx=0;b.face=Math.sign((dog.x+7)-(b.x+8))||-1;say('Teď už mi neutečeš!',70);dog.vx=0;keys.left=keys.right=0}
@@ -1417,7 +1483,7 @@ function lidlLose(n,why){const k=LK;let lost=0;for(const b of k.burt.slice().rev
 function lidlAlert(x,y){for(const g of LK.guards)if(Math.hypot(g.x-x,g.y-y)<260)g.chase=Math.max(g.chase,150)}
 function lidlSniff(){const k=LK;if(!k||k.sniffCD>0||state!=='play')return;k.sniff=110;k.sniffCD=180;sfx.bark();k.pop.push({x:k.me.x,y:k.me.y-14,t:'ČUCH ČUCH',life:40,col:'#fff6d8'})}
 function updateLidl(){const k=LK,me=k.me;if(!k)return;
-  if(k.done){k.done++;if(k.done>140){state='win';showWin()}return}
+  if(k.done){k.done++;if(k.done>140)startDreamIntro();return}
   k.time++;if(lidlStars(k.time)<=0){k.timeUp=true;state='over';shake=10;sfx.hurt();keys6.l=keys6.r=keys6.u=keys6.d=0;showOver();return}
   if(k.inv>0)k.inv--;if(k.sniff>0)k.sniff--;if(k.sniffCD>0)k.sniffCD--;
   const slow=k.stun>0?.45:1;if(k.stun>0)k.stun--;
@@ -1491,6 +1557,103 @@ function showLidlHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Lidl</h2
   <li><b>Na čas:</b> do 30 s máš 5 hvězd, pak každých 10 s o hvězdu méně. Po 80 s je pokus pryč. <b>R</b> = začít znovu.</li></ul>
   <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}
 function restartLidl(){if(level!==7||!(state==='play'||state==='over'))return;if(paused)setPause(false);hide();initLidl();state='play';keys6.l=keys6.r=keys6.u=keys6.d=0;$('restartB').blur()}
+/* ---------- level 9: TLAMA — a dream about eating: catch the falling buřty, spit nothing mouldy ---------- */
+let AR=null,arcResult=null;
+const AR_LEN=60*60;
+function arcStars(a){const n=a.eaten+a.missed;if(!n)return 0;const r=a.eaten/n;return Math.max(0,(r>=.9?5:r>=.78?4:r>=.65?3:r>=.5?2:r>=.35?1:0)-a.mold)}
+function initMouth(){AR={time:0,x:W/2,vx:0,eaten:0,missed:0,mold:0,lives:3,items:[],spawn:40,combo:0,pop:[],open:0,sick:0,chew:0,done:0,stars:0,splats:[]};keys6.l=keys6.r=keys6.u=keys6.d=0}
+function mouthY(){return H-30}
+function updateMouth(){const a=AR;if(!a)return;
+  if(a.done){a.done++;if(a.done>120){state='win';showWin()}return}
+  a.time++;
+  const p=Math.min(1,a.time/AR_LEN);
+  // the mouth slides along the bottom bar
+  const ax=(keys6.r-keys6.l)+joyV.x;a.vx+=ax*.7;a.vx*=.78;a.x=Math.max(28,Math.min(W-28,a.x+a.vx));
+  if(a.sick>0)a.sick--;if(a.chew>0)a.chew--;
+  // food falls faster and thicker as time goes on
+  if(--a.spawn<=0){a.spawn=Math.round(46-26*p+Math.random()*14);const r=Math.random();const k=r<.05?'g':r<.72-.12*p?'b':'m';
+    a.items.push({k,x:16+Math.random()*(W-32),y:-14,vy:1+1.5*p+Math.random()*.6,sw:Math.random()*6.28,mi:Math.random()*MOLDY.length|0})}
+  const my=mouthY();let near=0;
+  for(let i=a.items.length-1;i>=0;i--){const it=a.items[i];it.y+=it.vy;it.sw+=.05;const ix=it.x+Math.sin(it.sw)*6;
+    if(it.y>my-40&&Math.abs(ix-a.x)<26)near=1;
+    if(it.y>=my-4&&it.y<=my+6&&Math.abs(ix-a.x)<17){a.items.splice(i,1);
+      if(it.k==='m'){a.mold++;a.lives--;a.combo=0;a.sick=50;shake=8;sfx.hurt();a.pop.push({x:a.x,y:my-16,t:'BLEEE!',life:50,col:'#9cc070'});
+        if(a.lives<=0){state='over';showOver();return}}
+      else{a.eaten++;a.combo++;a.chew=14;const pts=it.k==='g'?500:100+Math.min(9,a.combo-1)*10;score+=pts;tone(it.k==='g'?1200:700,it.k==='g'?1800:1000,.07,'square',.05);
+        a.pop.push({x:a.x,y:my-16,t:(it.k==='g'?'ZLATÝ BUŘT ':'')+'+'+pts,life:45,col:'#ffe27a'});if(a.combo>0&&a.combo%10===0){sfx.bark();a.pop.push({x:a.x,y:my-28,t:a.combo+'× ŇAM!',life:60,col:'#fff6d8'})}}
+      continue}
+    if(it.y>H-12){a.items.splice(i,1);if(it.k!=='m'){a.missed++;a.combo=0;a.splats.push({x:ix,l:60});tone(200,120,.08,'triangle',.04)}}}
+  a.open+=((near||a.chew?1:0)-a.open)*.3;
+  for(let i=a.splats.length-1;i>=0;i--)if(--a.splats[i].l<=0)a.splats.splice(i,1);
+  for(let i=a.pop.length-1;i>=0;i--){const q=a.pop[i];q.y-=.4;if(--q.life<=0)a.pop.splice(i,1)}
+  if(a.time>=AR_LEN){a.stars=arcStars(a);if(a.stars<=0){state='over';showOver();return}a.done=1;arcResult={stars:a.stars,eaten:a.eaten};score+=a.stars*200;sfx.win();sfx.bark()}}
+// Ketty's muzzle from the front: white fur, black nose, the jaw drops open when food comes near
+function drawMuzzle(x,y,open,sick,chew){x=Math.round(x);y=Math.round(y);const o=Math.round(open*8)+(chew>0?((chew>>2)%2)*2:0),F=sick?'#e4f0d0':'#ffffff',Fs=sick?'#b8cca0':'#c9cfdd',C='#efe1c4';
+  const R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,w,h)};
+  // floppy ears at the sides
+  R(-27,-26,9,18,Fs);R(-26,-25,7,17,F);R(18,-26,9,18,Fs);R(19,-25,7,17,F);R(-26,-9,6,2,Fs);R(20,-9,6,2,Fs);
+  // fluffy head
+  R(-19,-34,38,36,Fs);R(-18,-35,36,36,F);R(-21,-30,42,26,F);R(-14,-38,6,4,F);R(-4,-39,8,5,F);R(8,-38,6,4,F);
+  // eyes: open and greedy, squeezed shut when something mouldy got in
+  if(sick){R(-11,-21,6,1,'#151320');R(-10,-22,4,1,'#151320');R(5,-21,6,1,'#151320');R(6,-22,4,1,'#151320')}
+  else{R(-11,-24,5,5,'#151320');R(6,-24,5,5,'#151320');R(-10,-23,2,2,'#fff');R(7,-23,2,2,'#fff')}
+  // muzzle, nose and the mouth that opens
+  R(-11,-14,22,12,C);R(-5,-15,10,6,'#151320');R(-4,-15,3,1,'#4a4560');
+  if(o>0){R(-10,-6,20,o+4,'#5a1a24');R(-6,-6+Math.max(1,o-1),12,4,'#ff7b9c');for(let i=-9;i<=7;i+=4){R(i,-6,2,2,'#fff8e6');R(i+1,-4+o,2,2,'#fff8e6')}R(-11,-2+o,22,5,F);R(-9,3+o,18,1,Fs)}
+  else{R(-8,-5,16,1,'#151320');R(-11,-4,22,5,F)}
+  if(sick){R(-3,-1+o,6,3,'#7aa05a');R(-1,2+o,2,2,'#7aa05a')}}
+function drawMouthLv(){const a=AR;if(!a){ctx.fillStyle='#1a1230';ctx.fillRect(0,0,W,H);return}
+  const sx=shake>0?((tick&2)?2:-2):0;
+  // dreamy sky
+  const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a1a5a');gr.addColorStop(.6,'#7a4a9a');gr.addColorStop(1,'#e88aa8');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<30;i++){const x=(i*97)%W,y=(i*53)%(H-60);if((tick+i*7)%60<40){ctx.fillStyle='#fff6d8';ctx.fillRect(x,y,1,1)}}
+  for(let i=0;i<3;i++){const x=((i*170-tick*.15)%(W+80)+W+80)%(W+80)-60;ctx.globalAlpha=.5;ctx.drawImage(CLOUD,Math.round(x),30+i*28);ctx.globalAlpha=1}
+  ctx.save();ctx.translate(sx,0);
+  // the bottom bar the mouth slides on
+  ctx.fillStyle='#3a2448';ctx.fillRect(0,H-12,W,12);ctx.fillStyle='#5a3a6a';ctx.fillRect(0,H-12,W,2);
+  for(const s of a.splats){ctx.globalAlpha=s.l/60;ctx.fillStyle='#c4553a';ctx.fillRect(Math.round(s.x)-6,H-13,12,2);ctx.fillRect(Math.round(s.x)-3,H-15,6,2);ctx.globalAlpha=1}
+  for(const it of a.items){const ix=Math.round(it.x+Math.sin(it.sw)*6),iy=Math.round(it.y);
+    if(it.k==='m'){const im=MOLDY[it.mi].img;ctx.drawImage(im,ix-im.width,iy-im.height,im.width*2,im.height*2)}
+    else{const im=ITEM.o;ctx.drawImage(im,ix-im.width,iy-im.height,im.width*2,im.height*2);if(it.k==='g'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5;ctx.drawImage(im,ix-im.width,iy-im.height,im.width*2,im.height*2);ctx.restore();if((tick>>3)%2){ctx.fillStyle='#fff6a0';ctx.fillRect(ix-12,iy-8,2,2);ctx.fillRect(ix+10,iy+2,2,2)}}}}
+  drawMuzzle(a.x,mouthY(),a.open,a.sick,a.chew);
+  ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';for(const q of a.pop){ctx.fillStyle='#14111f';ctx.fillText(q.t,Math.round(q.x)+1,Math.round(q.y)+1);ctx.fillStyle=q.col;ctx.fillText(q.t,Math.round(q.x),Math.round(q.y))}
+  ctx.restore();
+  // HUD
+  const bx=Math.round(W/2-120),by=6;ctx.fillStyle='rgba(20,17,31,.78)';ctx.fillRect(bx,by,240,28);ctx.font='10px '+FONT;ctx.textBaseline='top';ctx.textAlign='left';
+  ctx.fillStyle='#fff6d8';ctx.fillText('SNĚZENO '+a.eaten,bx+6,by+3);const left=Math.max(0,Math.ceil((AR_LEN-a.time)/60));ctx.fillText('ČAS '+left+' s',bx+6,by+15);
+  ctx.textAlign='right';ctx.fillStyle='#ffe27a';ctx.fillText('ŇAM v řadě '+a.combo,bx+234,by+3);
+  for(let i=0;i<3;i++){const hx=bx+234-38+i*13,hy=by+16;ctx.fillStyle=i<a.lives?'#e2574c':'#4a4560';ctx.fillRect(hx,hy+1,3,3);ctx.fillRect(hx+4,hy+1,3,3);ctx.fillRect(hx,hy+2,7,3);ctx.fillRect(hx+1,hy+5,5,1);ctx.fillRect(hx+2,hy+6,3,1)}
+  const st=arcStars(a);for(let i=0;i<5;i++)pixStar(bx+80+i*11,by+16,i<st);
+  if(a.done){ctx.font='bold 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#14111f';ctx.fillText('NAPAPANÁ!',W/2+1,H/2+1);ctx.fillStyle='#ffe27a';ctx.fillText('NAPAPANÁ!',W/2,H/2)}}
+function showMouthHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Tlama</h2><p class="lvl">Level 9 · sen o žraní</p>
+  <ul style="text-align:left;max-width:34em"><li>Ketty se zdá, že z nebe padá jídlo. Jsi jen <b>tlama</b> dole na liště.</li>
+  <li><b>← →</b> (nebo joystick) jezdíš doleva a doprava.</li>
+  <li><b>Buřty chytej</b> do tlamy. Zlatý buřt = +500. Čím víc v řadě, tím víc bodů.</li>
+  <li><b>Plesnivé věci</b> od bezdomovce <b>nechytej!</b> Snědená plesnivina = −1 srdce a −1 hvězda. Tři srdce pryč = konec.</li>
+  <li>Hra trvá <b>60 s</b>. Hvězdy podle toho, kolik buřtů chytíš a kolik jich spadne na zem. <b>R</b> = začít znovu.</li></ul>
+  <button type="button">ROZUMÍM</button><small>mezerník nebo klik</small>`)}
+function restartMouth(){if(level!==9||!(state==='play'||state==='over'))return;if(paused)setPause(false);hide();score=levelStartScore;initMouth();state='play';$('restartB').blur()}
+// the dream begins: Ketty falls asleep after the shop and Jan Žižka comes to ask for help
+function startDreamIntro(){state='cut';cutKind='dream';cutT=0;$('hud').style.opacity=0;keys6.l=keys6.r=keys6.u=keys6.d=0}
+const DREAM_END=470;
+function drawDreamIntro(){const t=cutT;ctx.fillStyle='#120e22';ctx.fillRect(0,0,W,H);
+  // window with the moon, the dog bed, Ketty asleep
+  ctx.fillStyle='#22305a';ctx.fillRect(W-80,22,52,44);ctx.fillStyle='#3a4a7a';ctx.fillRect(W-80,43,52,2);ctx.fillRect(W-55,22,2,44);ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(W-40,33,6,0,7);ctx.fill();ctx.fillStyle='#22305a';ctx.beginPath();ctx.arc(W-37,31,5,0,7);ctx.fill();
+  const bx=Math.round(W/2+40),by=H-34;ctx.fillStyle='#7a2a3a';ctx.fillRect(bx-30,by,60,14);ctx.fillStyle='#9a3a4a';ctx.fillRect(bx-28,by-3,56,5);ctx.fillStyle='#c86a7a';ctx.fillRect(bx-24,by+2,48,6);
+  ctx.save();ctx.translate(bx-20,by-12);ctx.scale(2,2);ctx.drawImage(DOG.stand[1],0,0);ctx.fillStyle='#ffffff';ctx.fillRect(4,3,1,1);ctx.fillStyle='#151320';ctx.fillRect(3,4,3,1);ctx.restore();
+  ctx.font='bold 10px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';for(let i=0;i<3;i++){const k=((t+i*30)%90)/90;ctx.globalAlpha=1-k;ctx.fillStyle='#c9c4e0';ctx.fillText('z',bx+8+k*20+i*3,by-14-k*30);ctx.globalAlpha=1}
+  // the dream bubble with Žižka
+  if(t>110){const k=Math.min(1,(t-110)/50);ctx.fillStyle='rgba(200,180,255,'+(.35*k)+')';for(const[x,y,r]of[[bx-14,by-26,3],[bx-30,by-42,5],[bx-52,by-60,7]]){ctx.beginPath();ctx.arc(x,y,r*k,0,7);ctx.fill()}
+    const cx=Math.round(W/2-70),cy=70,rw=78*k,rh=52*k;ctx.fillStyle='rgba(60,40,110,'+(.9*k)+')';ctx.beginPath();ctx.ellipse(cx,cy,rw,rh,0,0,7);ctx.fill();ctx.strokeStyle='rgba(220,200,255,'+k+')';ctx.lineWidth=2;ctx.stroke();
+    if(k>=1){ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw-2,rh-2,0,0,7);ctx.clip();ctx.fillStyle='#4a7a3a';ctx.fillRect(cx-80,cy+26,160,30);
+      ctx.drawImage(ZFOOT_R,cx-40,cy+27-40,26,40);ctx.drawImage(HUS[1],cx-12,cy+27-30);ctx.drawImage(HUS[0],cx+4,cy+27-30);ctx.drawImage(CRUSW[(t>>4)%2][0],cx+40-((t*.2)%30),cy+27-22);ctx.restore()}}
+  // Žižka speaks
+  const lines=['Ketty! Slyšíš mě? To jsem já, Jan Žižka!','Křižáci táhnou na Vítkov. Pomoz husitům!','A dej si pozor na toho na tyranosaurovi…'];
+  ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(t<110){ctx.fillStyle='#c9c4e0';ctx.fillText(typed('Po Lidlu Ketty tvrdě usnula…',t),W/2,H-10)}
+  else{let t0=170;for(let i=0;i<3;i++){const ti=t-t0-i*85;if(ti<0)break;ctx.fillStyle=i===2?'#ffb84a':'#fff6d8';ctx.fillText(typed(lines[i],ti),Math.round(W/2-70),130+i*12)}}
+  if(t>DREAM_END-30){ctx.fillStyle='rgba(200,180,255,'+((t-(DREAM_END-30))/30)+')';ctx.fillRect(0,0,W,H)}
+  if(t>30){ctx.font='7px '+FONT;ctx.textAlign='right';ctx.fillStyle='#7a7694';ctx.fillText('MEZERNÍK = PŘESKOČIT',W-6,8)}}
 function showParkHelp(){state='help';$('hud').style.opacity=0;show(`<h2>Park za barákem</h2><p class="lvl">Level 6 · naplň radost</p>
   <ul style="text-align:left;max-width:34em"><li>Ovládáš psa <b>šipkami</b>. Má setrvačnost: rozjíždí se, brzdí a v rychlosti ho to v zatáčce nese.</li>
   <li><b>Obíhej psy</b>, volné i ty na vodítku. Do volných psů narazíš a odrazíš se. Zlatý oblouk ukazuje, kolik oběhu máš. Celý oběh = bonus radosti.</li>
@@ -1505,7 +1668,7 @@ let tauntOver=false,tauntLine='';const TAUNT_END=260;
 function inBossFight(){return(level===2&&zb.hp>0&&zb.st!=='defeat'&&zb.st!=='none')||(level===4&&boss.hp>0&&boss.st!=='defeat'&&boss.st!=='wait')||(level===1&&arena===A1&&mini.hp>0&&mini.st!=='leave')}
 function tauntBoss(){return level===2?zb:level===4?boss:mini}
 function startTaunt(){tauntOver=lives<=0;state='cut';cutKind='taunt';cutT=0;dogHidden=true;$('hud').style.opacity=0;const b=tauntBoss();b.vx=0;
-  const line=level===2?'Ha! Ten malej roztomilej šmejdík mě už nebude otravovat!':level===4?'Ha! A teď hezky do koupelny, šmejdíku!':'Hehe! Buřtíček zůstává mně, šmejdíku!';
+  const line=level===2?zs('Ha! Ten malej roztomilej šmejdík mě už nebude otravovat!','Deus vult! Psí husita je poražen!'):level===4?'Ha! A teď hezky do koupelny, šmejdíku!':'Hehe! Buřtíček zůstává mně, šmejdíku!';
   tauntLine=line;b.sayT=0;
   if(level===2)b.face=-1;combs.length=0;waves.length=0}
 function updateTaunt(){cutT++;const b=tauntBoss();
@@ -1517,7 +1680,7 @@ function endTaunt(){const b=tauntBoss();b.sayT=0;dogHidden=false;$('hud').style.
   if(tauntOver){state='over';showOver();return}
   respawn();resetBossFight()}
 function resetBossFight(){combs.length=0;waves.length=0;
-  if(level===2){Object.assign(zb,{hp:6,x:A2.r-6*T,y:9*T-38,w:36,h:38,foot:false,vx:0,vy:0,face:-1,inv:0});maces.length=0;horseRun=null;statueMode='none';zbGo('charge');zbSay('Tak znovu, psíku!',80)}
+  if(level===2){Object.assign(zb,{hp:6,x:A2.r-6*T,y:9*T-ZRH(),w:ZRW(),h:ZRH(),foot:false,vx:0,vy:0,face:-1,inv:0});maces.length=0;horseRun=null;statueMode='none';zbGo('charge');zbSay('Tak znovu, psíku!',80)}
   if(level===4){Object.assign(boss,{hp:10,x:A2.r-4*T,y:9*T-40,vx:0,vy:0,face:-1,inv:0});bossGo('intro');say('Další kolo! Stříhat!',80)}
   if(level===1){Object.assign(mini,{hp:6,bread:false,rearm:0,newMold:false,stolen:false,hpShow:0,lure:10,lift:8,x:TOIX-20,vx:0,inv:0,side:undefined});miniGo('guard');miniSay('Zase ty, květinko?',80)}}
 function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w||14;
@@ -1531,20 +1694,22 @@ function drawTaunt(){const t=cutT,b=tauntBoss(),cx=Math.round(cam);const bw=b.w|
   caption(lb,t>20?(tauntOver?'KONEC HRY':'BOSS VYHRÁL TOHLE KOLO'):'',tauntOver?'#ff8f8f':'#e8b52e')}
 
 /* ---------- level transitions and the other cutscenes ---------- */
-const CARDS={7:['LEVEL 7','LIDL','Páníček se ztratil mezi regály. Najdi ho!'],6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
-const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK','LIDL'];
+const CARDS={9:['LEVEL 9','TLAMA','Sen pokračuje: z nebe padají buřty!'],7:['LEVEL 7','LIDL','Páníček se ztratil mezi regály. Najdi ho!'],6:['LEVEL 6','PARK ZA BARÁKEM','Oběhni ostatní psy a naplň si radost!'],5:['LEVEL 5','ÚTĚK ZE STŘÍHÁNÍ','Panička tě má. Čekej na správnou chvíli…'],2:['LEVEL 2','BITVA NA VÍTKOVĚ','Jan Žižka sestoupil z podstavce. Štěkni mu do cvalu!'],3:['LEVEL 3','CESTA DOMŮ','Setmělo se. Kočky jsou zpátky… a větší.'],4:['LEVEL 4','STŘÍHÁNÍ','Doma už čeká panička s nůžkami.']};
+const LVNAME=['','VÍTKOV','ŽIŽKA','NOC','DOMA','STŮL','PARK','LIDL','SEN','TLAMA'];
+const DCARDS={1:['LEVEL 8','SEN: BITVA NA VÍTKOVĚ','Pomoz husitům! Křižákům skoč na helmu.'],2:['LEVEL 8 · BOSS','KŘIŽÁK NA TYRANOSAUROVI','Uhni útoku, štěkni a skoč mu na hlavu!']};
 let sumTreats=0,sumTotal=0,levelStartScore=0,catsDone=0,sumCats=0,sumCatsTot=0,gameT=0,groomResult=null;
 function catDone(ct){if(!ct.done){ct.done=1;catsDone++}}
-function goLevel(n){if(n!==level){sumTreats+=treats;sumTotal+=totalTreats;sumCats+=catsDone;sumCatsTot+=totalCats}catsDone=0;treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
+function goLevel(n,dr=false){dream=dr;if(n!==level){sumTreats+=treats;sumTotal+=totalTreats;sumCats+=catsDone;sumCatsTot+=totalCats}catsDone=0;treats=0;buildLevel(n);levelStartScore=score;dogHidden=false;introDoor=0;combo=0;
   if(n===3){cpX=232;placeDog(232);dog.face=-1;cam=MW*T-W}else{cpX=3;placeDog(3);cam=0}
   parts.length=pops.length=0;state='cut';cutKind='card';cutT=0;$('hud').style.opacity=0;hud()}
-function endCard(){if(level===4){startPaniCut();return}if(level===5){initGroom();showGroomHelp();return}if(level===6){initPark();showParkHelp();return}if(level===7){initLidl();showLidlHelp();return}state='play';$('hud').style.opacity=1;if(level===2)zbGo('intro')}
+function endCard(){if(level===4){startPaniCut();return}if(level===5){initGroom();showGroomHelp();return}if(level===6){initPark();showParkHelp();return}if(level===7){initLidl();showLidlHelp();return}if(level===9){initMouth();showMouthHelp();return}state='play';$('hud').style.opacity=1;if(level===2)zbGo('intro')}
 function startStatueCut(){groundDog();state='cut';cutKind='statue';cutT=0;dog.vx=0;keys.left=keys.right=0;$('hud').style.opacity=0}
 function startHomeCut(){groundDog();state='cut';cutKind='home';cutT=0;dog.vx=0;keys.left=keys.right=0;$('hud').style.opacity=0}
 function startPaniCut(){state='cut';cutKind='pani';cutT=0;boss.face=-1;$('hud').style.opacity=0}
 function endPani(){state='play';$('hud').style.opacity=1;bossGo('intro')}
 function updateOtherCut(){cutT++;
   if(cutKind==='card'){if(cutT>=150)endCard();return}
+  if(cutKind==='dream'){if(cutT>=DREAM_END)goLevel(1,true);return}
   if(cutKind==='statue'){const ML=memLayout(),t=cutT,cornerX=ML.mx+MEM2.width-3,gy=ML.gy;
     // 1) slow pan along the memorial
     if(t<190){const camT=Math.min(MW*T-W,ML.sx-150);cam+=(camT-cam)*.025}
@@ -1580,8 +1745,8 @@ function portraitCard(t0,t,img,name,role,l1,l2){const s=ease((t-t0)/14),ox=Math.
   ctx.font='bold 10px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#e8b52e';ctx.fillText(name,ox+136,48);
   ctx.font='8px '+FONT;ctx.fillStyle='#9a96b8';ctx.fillText(role,ox+136,62);
   ctx.font='bold 8px '+FONT;ctx.fillStyle='#fff6d8';ctx.fillText(typed(l1,t-t0-16),ox+136,84);ctx.fillText(typed(l2,t-t0-16-l1.length*2),ox+136,98)}
-function drawOtherCut(){const t=cutT,cx=Math.round(cam);
-  if(cutKind==='card'){const c=CARDS[level],a=t<20?t/20:t>130?(150-t)/20:1;ctx.fillStyle='#0d0b14';ctx.fillRect(0,0,W,H);ctx.globalAlpha=Math.max(0,a);
+function drawOtherCut(){const t=cutT,cx=Math.round(cam);if(cutKind==='dream'){drawDreamIntro();return}
+  if(cutKind==='card'){const c=dream?DCARDS[level]:CARDS[level],a=t<20?t/20:t>130?(150-t)/20:1;ctx.fillStyle='#0d0b14';ctx.fillRect(0,0,W,H);ctx.globalAlpha=Math.max(0,a);
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 9px '+FONT;ctx.fillStyle='#6cc04f';ctx.fillText(c[0],W/2,62);
     ctx.font='bold 18px '+FONT;ctx.fillStyle='#e8b52e';ctx.fillText(c[1],W/2,86);ctx.font='8px '+FONT;ctx.fillStyle='#c9c4e0';ctx.fillText(c[2],W/2,114);
     ctx.fillStyle='#fff';ctx.drawImage(DOG.stand[0],W/2-10,128);ctx.globalAlpha=1;return}
@@ -1882,7 +2047,7 @@ function updateWin(){
   dog.vy=Math.min(dog.vy+.32,7);moveX(dog);moveY(dog);dog.anim+=Math.abs(dog.vx)*.09;
   if(dog.onGround&&dog.vx===0&&(winT===70||winT===110)){dog.vy=-4;sfx.bark();popup(dog.x+2,dog.y-10,'ŇAF!','#ffe27a')}
   if(winT<160&&winT%3===0)parts.push({x:cam+Math.random()*W,y:-4,vx:(Math.random()-.5)*.6,vy:Math.random()*.6+.4,life:200,col:['#e8a33d','#d9544a','#6cc04f','#62d0ff','#fff'][Math.random()*5|0],g:.01,conf:1});
-  if(winT===170){if(level===2)goLevel(3);else showWin()}
+  if(winT===170){if(level===2&&dream)goLevel(9);else if(level===2)goLevel(3);else showWin()}
 }
 
 function step(){
@@ -1890,6 +2055,8 @@ function step(){
   if(level===5&&state==='play'){updateGroom();keys.jumpPressed=0;groomPress=false;return}
   if(level===6&&state==='play'){updatePark();keys.jumpPressed=0;return}
   if(level===7&&state==='play'){updateLidl();keys.jumpPressed=0;return}
+  if(level===9&&state==='play'){updateMouth();keys.jumpPressed=0;return}
+  if(level===9&&state!=='cut'){if(shake>0)shake--;return}
   if(state==='play')updateDog();
   else if(state==='dying'){dog.vy+=.3;dog.y+=dog.vy;if(--deathT<=0){lives--;hud();if(inBossFight())startTaunt();else if(lives<=0){state='over';showOver()}else respawn()}}
   else if(state==='win')updateWin();
@@ -1915,6 +2082,7 @@ function drawBubble(e,x,y){if(!(e.sayT>0&&e.say))return;const cx=Math.round(cam)
 function layer(img,f,y=0){const w=img.width,off=-(((cam*f)%w)+w)%w;for(let x=Math.round(off);x<W;x+=w)ctx.drawImage(img,x,y)}
 function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
   if(level===5){drawGroom();if(state==='cut')drawOtherCut();return}
+  if(level===9){if(state==='win'&&WIN_IMG.complete&&WIN_IMG.naturalWidth){drawFinal();return}drawMouthLv();if(state==='cut')drawOtherCut();return}
   if(level===7){if(state==='win'&&WIN_IMG.complete&&WIN_IMG.naturalWidth){drawFinal();return}drawLidl();if(state==='cut')drawOtherCut();return}
   if(level===6){drawPark();if(state==='cut')drawOtherCut();return}
   const cx=Math.round(cam)+(shake>0?((tick&2)?2:-2):0);
@@ -1967,9 +2135,11 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     if(state==='cut'&&cutKind==='statue'&&cutT>=580&&cutT<690)drawBubble({say:'Kdo mi počůral památník?!',sayT:1},cutStatue.x+26,cutStatue.y+4)}
   // boss 2: Žižka
   if(level===2&&zb.st!=='none'){const b=zb,bob=b.vx!==0&&b.onGround?((b.anim>>2)%2):0;
-    if(horseRun){const hi=horseRun.face>0?HORSE_R:HORSE_L,hb=Math.abs(horseRun.vx)>0?((tick>>2)%2):0;ctx.drawImage(hi,Math.round(horseRun.face>0?horseRun.x-2:horseRun.x-12),Math.round(9*T-47-hb))}
+    if(horseRun){if(dream){const fr=TREXA[Math.abs(horseRun.vx)>0?(tick>>3)%2:0][horseRun.face>0?1:0];ctx.drawImage(fr,Math.round(horseRun.x+18-fr.width/2),9*T-64)}else{const hi=horseRun.face>0?HORSE_R:HORSE_L,hb=Math.abs(horseRun.vx)>0?((tick>>2)%2):0;ctx.drawImage(hi,Math.round(horseRun.face>0?horseRun.x-2:horseRun.x-12),Math.round(9*T-47-hb))}}
     let img,dx,dy;
-    if(b.foot){img=b.face>0?ZFOOT_R:ZFOOT_L;dx=Math.round(b.face>0?b.x-7:b.x-11);dy=Math.round(b.y+b.h-40-bob)}
+    if(dream&&b.foot){img=b.face>0?CRUSF_R:CRUSF_L;dx=Math.round(b.x+b.w/2-12);dy=Math.round(b.y+b.h-38-bob)}
+    else if(dream){img=TREXR[b.vx!==0?(b.anim>>3)%2:0][b.face>0?1:0];dx=Math.round(b.x+b.w/2-(b.face>0?30:36));dy=Math.round(b.y+b.h-64)}
+    else if(b.foot){img=b.face>0?ZFOOT_R:ZFOOT_L;dx=Math.round(b.face>0?b.x-7:b.x-11);dy=Math.round(b.y+b.h-40-bob)}
     else{img=b.face>0?STATUE_R:STATUE;dx=Math.round(b.face>0?b.x-2:b.x-12);dy=Math.round(b.y+b.h-47-bob)}
     const windup=b.st==='throw'&&((b.t-1)%54)<34&&Math.floor((b.t-1)/54)<2+((3-b.hp)>1?1:0);
     const raise=(b.st==='slam'&&b.t<30)||(b.st==='slam2'&&b.t<24)?-3:windup?-2:0;if(windup){dx+=((tick>>1)%2)?1:-1}
@@ -1977,7 +2147,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     if(charging)for(let i=1;i<5;i++){ctx.fillStyle='rgba(255,226,122,'+(.5-i*.1)+')';ctx.fillRect(Math.round(b.x+b.w/2-b.face*(14+i*8)),Math.round(b.y+6+i*5),10,1)}
     if(!(b.inv>0&&(b.inv>>2)%2)){ctx.globalAlpha=winding&&(b.t>>2)%2?.55:1;ctx.drawImage(img,dx,dy+raise);ctx.globalAlpha=1;
       if(charging||winding){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.25*((tick>>2)%2);ctx.drawImage(img,dx,dy+raise);ctx.restore()}
-      if(b.st!=='defeat'){ctx.fillStyle='#ff4a3a';if(b.foot)ctx.fillRect(dx+(b.face>0?14:12),dy+raise+9,2,1);else ctx.fillRect(dx+(b.face>0?21:28),dy+raise+11,2,1)}}
+      if(b.st!=='defeat'&&!dream){ctx.fillStyle='#ff4a3a';if(b.foot)ctx.fillRect(dx+(b.face>0?14:12),dy+raise+9,2,1);else ctx.fillRect(dx+(b.face>0?21:28),dy+raise+11,2,1)}}
     if(b.st==='dizzy')for(let i=0;i<3;i++){const a=tick*.12+i*2.1;ctx.fillStyle='#ffe27a';ctx.fillRect(Math.round(b.x+b.w/2+Math.cos(a)*10),Math.round(b.y-6+Math.sin(a)*3),2,2)}
     for(const m of maces){ctx.save();ctx.translate(Math.round(m.x),Math.round(m.y));ctx.rotate(Math.round(m.r/(Math.PI/4))*(Math.PI/4));ctx.drawImage(MACE,-5,-5);ctx.restore()}
     if(windup&&(tick>>2)%2){ctx.font='bold 12px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#14111f';ctx.fillText('!',b.x+b.w/2+1,b.y-3);ctx.fillStyle='#ffe27a';ctx.fillText('!',b.x+b.w/2,b.y-4);ctx.fillStyle='#fff';ctx.fillRect(dx+(b.face>0?20:6),dy-2,2,2)}
@@ -2013,9 +2183,12 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   for(const it of items){if(it.got||it.x-cx>W||it.x-cx<-16)continue;
     if(it.k==='B'){const img=ITEM.o,by=it.fall?0:Math.round(Math.sin(tick*.1)*2);ctx.drawImage(img,Math.round(it.x+it.w/2-img.width),Math.round(it.y+it.h-img.height*2+by),img.width*2,img.height*2);continue}
     const img=ITEM[it.k];const by=it.pop>0?0:Math.round(Math.sin(tick*.08+it.ph)*1.5);ctx.drawImage(img,Math.round(it.x+5-img.width/2),Math.round(it.y+4-img.height/2+by))}
+  // Hussites cheering Ketty on (and Žižka himself in the arena)
+  for(const h of hussites){if(h.x-cx>W+20||h.x-cx<-30)continue;const jb=((tick+h.ph*5)%90)<12?-3:0;if(h.k===2){ctx.drawImage(ZFOOT_R,h.x,h.gy-40+jb)}else ctx.drawImage(HUS[h.k],h.x,h.gy-30+jb);
+    if((tick+h.ph*31)%420===0&&state==='play')popup(h.x-10,h.gy-44,h.k===2?['Do nich, Ketty!','Na ně, psíku!','Za kalich!'][Math.random()*3|0]:['Do nich, Ketty!','Hurá!','Za kalich!','Ňaf je s námi!'][Math.random()*4|0],'#ffe27a')}
   // cats
   for(const ct of cats){if(ct.x-cx>W+20||ct.x-cx<-30)continue;if(!ct.alive&&!ct.kick&&ct.sq<=0)continue;
-    const fr=CAT[ct.t][(ct.anim>>3)%2][ct.vx>0?1:0],s=ct.big?1.5:1,fw=Math.round(fr.width*s),fh=Math.round(fr.height*s);const dx=Math.round(ct.x-2*s),dy=Math.round(ct.y+ct.h-fh+1);
+    const fr=ct.crus?CRUSW[(ct.anim>>3)%2][ct.vx>0?1:0]:CAT[ct.t][(ct.anim>>3)%2][ct.vx>0?1:0],s=ct.big?1.5:1,fw=Math.round(fr.width*s),fh=Math.round(fr.height*s);const dx=Math.round(ct.x-2*s),dy=Math.round(ct.y+ct.h-fh+1);
     if(ct.kick){ctx.save();ctx.translate(dx,dy+fh);ctx.scale(1,-1);ctx.drawImage(fr,0,0,fw,fh);ctx.restore()}
     else if(!ct.alive){ctx.drawImage(fr,dx,dy+Math.floor(fh/2),fw,Math.ceil(fh/2))}
     else if(ct.bristle>0){const bh=Math.round(fh*1.25),bw=Math.round(fw*1.08);ctx.drawImage(fr,dx-1,dy-(bh-fh),bw,bh);ctx.fillStyle='#14111f';for(let i=0;i<5;i++)ctx.fillRect(dx+Math.round(bw*.35)+i*3,dy-(bh-fh)+5-(i%2)*2,1,2)}
@@ -2050,6 +2223,8 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
   ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';
   ctx.restore();
   // night: darken everything already drawn, put the starry sky behind it, then add the lights back
+  if(dream){ctx.fillStyle='rgba(140,90,220,.16)';ctx.fillRect(0,0,W,H);const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);vg.addColorStop(0,'rgba(60,30,110,0)');vg.addColorStop(1,'rgba(60,30,110,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<14;i++){const x=(i*71+tick*.3*(i%3+1))%W,y=(i*43+Math.sin(tick*.02+i)*8+H)%H;if((tick+i*11)%50<30){ctx.fillStyle='#e8dcff';ctx.fillRect(Math.round(x),Math.round(y),1,1)}}}
   if(level===3){ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(10,14,44,.66)';ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='destination-over';ctx.drawImage(SKY3,0,0);
     ctx.globalCompositeOperation='lighter';const glow=(x,y,r,a)=>{const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,214,130,'+a+')');gr.addColorStop(1,'rgba(255,214,130,0)');ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)};
@@ -2074,7 +2249,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
     if(!mini.stolen){ctx.fillStyle=(tick>>4)%2?'#e8b52e':'#fff6d8';ctx.textAlign='center';ctx.fillText('ÚKOL: UKRADNI BUŘTÍK',W/2,y0+7)}
     else{mini.hpShow=Math.min(1,mini.hpShow+.03);ctx.fillStyle='#fff6d8';ctx.fillText('PÁN Z TOITOIKY',x0+4,y0+7);
       for(let i=0;i<6;i++){if(mini.hpShow<(i+1)/6)continue;ctx.fillStyle=i<mini.hp?'#e2574c':'#4a4560';ctx.fillRect(x0+70+i*8,y0+3,7,7)}}}
-  if(arena===A2&&level===2&&zb.hp>0&&state!=='cut'){const x0=W/2-80,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,160,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText('JAN ŽIŽKA',x0+4,y0+7);
+  if(arena===A2&&level===2&&zb.hp>0&&state!=='cut'){const x0=W/2-80,y0=24;ctx.fillStyle='rgba(20,17,31,.75)';ctx.fillRect(x0,y0,160,13);ctx.font='bold 8px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff6d8';ctx.fillText(dream?'KŘIŽÁK':'JAN ŽIŽKA',x0+4,y0+7);
     for(let i=0;i<6;i++){ctx.fillStyle=i<zb.hp?(i<3?'#e2574c':'#86ab9b'):'#4a4560';ctx.fillRect(x0+58+i*10,y0+3,7,7)}}
   if(state==='cut'){if(cutKind==='pre')drawPre();else if(cutKind==='intro')drawIntro();else if(cutKind==='toi')drawCut();else if(cutKind==='taunt')drawTaunt();else if(cutKind==='finale')drawFinale();else drawOtherCut()}
   if(level===4&&state!=='cut'&&boss.st!=='defeat'){const x0=W/2-76,y0=34;
@@ -2087,7 +2262,7 @@ function render(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=fals
 /* ---------- HUD & screens ---------- */
 const $=id=>document.getElementById(id);
 $('iconBurt').src=ITEM.o.toDataURL();$('iconDog').src=DOG.stand[0].toDataURL();
-function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textContent=String(score).padStart(6,'0');$('hLives').textContent='RADOST '+Math.max(0,lives)+'/'+EGO_MAX;$('hBark').innerHTML=[0,1,2].map(i=>'<i class="pip'+(i<barkCharges?' on':'')+'"></i>').join('');$('hLvl').textContent='1-'+level;$('hLvlName').textContent=LVNAME[level]}
+function hud(){$('hTreats').textContent=treats+'/'+totalTreats;$('hScore').textContent=String(score).padStart(6,'0');$('hLives').textContent='RADOST '+Math.max(0,lives)+'/'+EGO_MAX;$('hBark').innerHTML=[0,1,2].map(i=>'<i class="pip'+(i<barkCharges?' on':'')+'"></i>').join('');$('hLvl').textContent='1-'+(dream?8:level);$('hLvlName').textContent=dream?(level===1?'SEN':'KŘIŽÁK'):LVNAME[level]}
 const scr=$('screen');let screenReady=0;
 function show(html){scr.innerHTML=html;scr.className='';scr.hidden=false;screenReady=tick+30;const b=scr.querySelector('button');if(b)b.onclick=()=>primary()}
 function hide(){scr.hidden=true}
@@ -2099,36 +2274,36 @@ function drawFinal(){const im=WIN_IMG,r=im.naturalWidth/im.naturalHeight;let w,h
   {const z=Math.min(1.2,.97*W/(.8*w));w*=z;h*=z}const ix=(W-w)/2,iy=Math.max(H-h,Math.min(0,H*.04-h*.135)),a=Math.min(1,(tick-winShowT)/40);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,ix,iy,w,h);ctx.imageSmoothingEnabled=false;
   // the total score sits on the empty path, bottom left (the circled spot)
-  if(level===7){const cxs=Math.round(ix+w*.25),cys=Math.min(H-98,Math.round(iy+h*.48)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
+  if(level===9){const cxs=Math.round(ix+w*.25),cys=Math.min(H-110,Math.round(iy+h*.48)),gl=Math.min(1,Math.max(0,(tick-winShowT-30)/30));ctx.globalAlpha=gl;
     const out=(t,size,y,col)=>{ctx.font=size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';const tw=Math.ceil(ctx.measureText(t).width),x=Math.round(cxs-tw/2);ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)};
     // 100 % = every treat, every cat stomped or chased off, and 5 stars in both the haircut and the park
     const tot=sumTotal+totalTreats,cTot=sumCatsTot+(level<=3?totalCats:0),cDone=sumCats+(level<=3?catsDone:0);
-    const pT=tot?(sumTreats+treats)/tot:1,pC=cTot?cDone/cTot:1,sG=groomResult?groomResult.stars:0,sP=parkResult?parkResult.stars:0,sL=lidlResult?lidlResult.stars:0,pct=Math.round(100*(pT+pC+sG/5+sP/5+sL/5)/5);
+    const pT=tot?(sumTreats+treats)/tot:1,pC=cTot?cDone/cTot:1,sG=groomResult?groomResult.stars:0,sP=parkResult?parkResult.stars:0,sL=lidlResult?lidlResult.stars:0,sA=arcResult?arcResult.stars:0,pct=Math.round(100*(pT+pC+sG/5+sP/5+sL/5+sA/5)/6);
     const sec=Math.floor(gameT/60),tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     out('CELKOVÉ SKÓRE',10,cys,'#fff6d8');out(String(score),20,cys+11,'#ffc23a');
     out('SPLNĚNO '+pct+' %   ČAS '+tm,10,cys+34,'#ffc23a');
-    out('pochoutky '+Math.round(pT*100)+' %   kočky '+Math.round(pC*100)+' %',10,cys+46,'#fff6d8');
+    out('pochoutky '+Math.round(pT*100)+' %   kočky a křižáci '+Math.round(pC*100)+' %',10,cys+46,'#fff6d8');
     const starRow=(lab,n,y)=>{ctx.font='10px '+FONT;const lw=Math.ceil(ctx.measureText(lab).width),tw=lw+4+55,x0=Math.round(cxs-tw/2);ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#2a1406';ctx.fillText(lab,x0+1,y+1);ctx.fillStyle='#fff6d8';ctx.fillText(lab,x0,y);for(let i=0;i<5;i++)pixStar(x0+lw+4+i*11,y+1,i<n)};
-    starRow('stříhání',sG,cys+58);starRow('park',sP,cys+70);starRow('lidl',sL,cys+82)
+    starRow('stříhání',sG,cys+58);starRow('park',sP,cys+70);starRow('lidl',sL,cys+82);starRow('tlama',sA,cys+94)
     // teaser bottom right, on the empty road
     {const rx=Math.round(W-8);ctx.font='10px '+FONT;for(const[t,y,col]of[['MORE LEVELS',H-34,'#fff6d8'],['COMING SOON!',H-23,'#ffc23a']]){const tw=Math.ceil(ctx.measureText(t).width),x=rx-tw;ctx.fillStyle='#2a1406';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])ctx.fillText(t,x+dx,y+dy);ctx.fillStyle=col;ctx.fillText(t,x,y)}}}
   ctx.globalAlpha=1}
 function showWin(){const bonus=lives*500;score+=bonus;hud();winShowT=tick;
-  if(level===7){$('hud').style.opacity=0;show(`<button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`);scr.classList.add('final');return}
+  if(level===9){$('hud').style.opacity=0;show(`<button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`);scr.classList.add('final');return}
   show(`<h2>Ketty – královna parku!</h2><p class="lvl">Konec hry · utekla paničce a naplnila si radost</p><table>
   <tr><td>Pochoutky</td><td>${sumTreats+treats} / ${sumTotal+totalTreats}</td></tr><tr><td>Jan Žižka</td><td>poražen</td></tr><tr><td>Panička</td><td>přelstěna</td></tr>
   <tr><td>Bonus za životy</td><td>+${bonus}</td></tr><tr><td><b>Skóre</b></td><td><b>${score}</b></td></tr></table>
   <button type="button">HRÁT ZNOVU</button><small>Konec dema</small>`)}
-function showOver(){show(`<h2>${level===5?'Panička tě ostříhala':level===7?'Čas vypršel':level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
+function showOver(){show(`<h2>${level===5?'Panička tě ostříhala':level===7?'Čas vypršel':level===6?(PK&&PK.timeUp?'Čas vypršel':'Radost došla'):level===9?'Tlama prohrála':dream?(level===2?'Křižák vyhrál':'Křižáci vyhráli'):level===2?'Žižka vyhrál':level===4?'Stříhání!':'Kočky vyhrály'}</h2><p class="lvl">Skóre ${score}</p><button type="button">ZKUSIT ZNOVU</button><small>mezerník nebo klik</small>`)}
 function primary(){audioOn();if((state==='win'||state==='over'||state==='help')&&scr.hidden)return; // only act on a screen that is actually showing (not during the win celebration)
-  if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1){newGame();startPre()}else goLevel(level)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
+  if(state==='help'){if(tick<screenReady)return;hide();state='play';$('hud').style.opacity=level>=5?0:1;return}if(state==='title'){hide();startPre()}else if(state==='over'){if(tick<screenReady)return;hide();lives=3;score=levelStartScore;if(level===1&&!dream){newGame();startPre()}else goLevel(level,dream)}else if(state==='win'){if(tick<screenReady)return;newGame();hide();startPre()}}
 
 /* ---------- input ---------- */
 const kmap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
 addEventListener('keydown',e=>{
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
   if(e.code==='KeyP'){if(!e.repeat)togglePause();return}
-  if(e.code==='KeyR'&&level>=6){if(!e.repeat){if(level===7)restartLidl();else restartPark()}return}
+  if(e.code==='KeyR'&&level>=6){if(!e.repeat){if(level===7)restartLidl();else if(level===9)restartMouth();else restartPark()}return}
   if(paused)return;
   if(e.code==='KeyM'){toggleMute();return}
   if(level===7&&state==='play'&&(e.code==='KeyX'||e.code==='KeyB')){lidlSniff();e.preventDefault();return}
@@ -2153,7 +2328,7 @@ function setPause(on){paused=on;$('pauseOv').hidden=!on;$('pauseB').textContent=
 function togglePause(){setPause(!paused)}
 // level 6: start the park over straight away (no help screen)
 function restartPark(){if(level!==6||!(state==='play'||state==='over'))return;if(paused)setPause(false);hide();initPark();state='play';keys6.l=keys6.r=keys6.u=keys6.d=0;$('restartB').blur()}
-$('restartB').addEventListener('click',()=>{if(level===7)restartLidl();else restartPark()});
+$('restartB').addEventListener('click',()=>{if(level===7)restartLidl();else if(level===9)restartMouth();else restartPark()});
 $('sniffB').addEventListener('click',()=>{lidlSniff();$('sniffB').blur()});
 $('pauseB').addEventListener('click',()=>togglePause());$('pauseOv').addEventListener('click',()=>setPause(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&(state==='play'||state==='dying'))setPause(true)});
